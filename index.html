@@ -1,226 +1,440 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-auto-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mission CGL 2026 & O-Level Dashboard - Master Utkarsh Edition</title>
-  <!-- Load Chart.js for Live Graphics -->
+  <title>Mission CGL 2027 • Utkarsh's Study Sanctuary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg-main: #0b0f19;
-      --card-bg: #1e293b;
-      --sidebar-bg: #0f172a;
-      --text-main: #cbd5e1;
-      --text-bright: #f8fafc;
+      --bg-main: #ffffff;
+      --sidebar-bg: #f8fafc;
+      --topbar-tint: #ecfdf5;
+      --card-tint: #f0fdf4;
+      --card-tint-2: #eff6ff;
+      --surface-bg: #ffffff;
+      --text-main: #334155;
+      --text-bright: #0f172a;
       --text-muted: #64748b;
-      --primary-bright: #34d399;
-      --secondary-bright: #38bdf8;
-      --accent-orange: #fb923c;
-      --border-light: rgba(255, 255, 255, 0.05);
-      --checked-gradient: linear-gradient(135deg, #059669, #0284c7);
-      --day-bg: #151f32;
-      --habit-circle-color: #ffb703;
+      --accent: #0f766e;
+      --accent-2: #0369a1;
+      --accent-rgb: 15, 118, 110;
+      --accent-2-rgb: 3, 105, 161;
+      --border: rgba(15, 23, 42, 0.09);
+      --danger: #e11d48;
+      --ring-track: rgba(15, 23, 42, 0.08);
+      --wire-color: rgba(15, 23, 42, 0.22);
     }
-    
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; display: flex; height: 100vh; background: var(--bg-main); color: var(--text-main); width: 100%; overflow: hidden; }
-    
-    /* SIDEBAR LAYOUT */
-    .sidebar { width: 280px; background: var(--sidebar-bg); padding: 20px; box-shadow: 4px 0 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; align-items: center; z-index: 10; border-right: 1px solid var(--border-light); overflow-y: auto; }
-    .sidebar h2 { margin-top: 0; margin-bottom: 15px; font-size: 18px; font-weight: 900; letter-spacing: 1px; text-align: center; color: var(--secondary-bright); border-bottom: 2px solid var(--bg-main); padding-bottom: 12px; width: 100%; }
-    .sidebar-section-title { align-self: flex-start; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 15px 0 6px 5px; font-weight: 800; }
-    
-    /* TIMER CONTAINER IN SIDEBAR */
-    .timer-container { background: #1e293b; color: white; padding: 12px; border-radius: 14px; text-align: center; margin-bottom: 15px; width: 100%; border: 1px solid var(--border-light); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-    .timer-mode-container { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
-    .mode-lbl { font-size: 9px; text-transform: uppercase; font-weight: 800; padding: 3px 8px; border-radius: 6px; cursor: pointer; background: rgba(255,255,255,0.05); color: #94a3b8; transition: all 0.2s; }
-    .mode-lbl.active { background: rgba(52, 211, 153, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
-    .timer-display { font-size: 26px; font-weight: 900; margin-bottom: 8px; color: #ef4444; font-family: monospace; text-shadow: 0 0 8px rgba(239, 68, 68, 0.2); }
-    .timer-btn { background: linear-gradient(135deg, #059669, #0284c7); color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 11px; margin: 0 2px; }
-    .timer-btn.reset { background: #475569; }
 
-    .task { width: 100%; background: #151f32; padding: 10px 14px; margin: 4px 0; border-radius: 10px; text-align: left; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #94a3b8; border: 1px solid transparent; transition: all 0.2s; }
-    .task:hover { background: #1e293b; color: var(--text-bright); }
-    .task.active { background: rgba(52, 211, 153, 0.1); color: var(--primary-bright); border-color: rgba(52, 211, 153, 0.2); font-weight: 700; }
-    
-    /* MAIN DISPLAY ZONE */
-    .main { flex: 1; display: flex; flex-direction: column; background: var(--bg-main); overflow: hidden; }
-    .topbar { background: var(--sidebar-bg); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); z-index: 5; gap: 15px; }
-    .welcome-section { display: flex; flex-direction: column; gap: 4px; max-width: 60%; }
-    .digital-clock { font-size: 12px; font-weight: 800; color: var(--secondary-bright); background: rgba(56, 189, 248, 0.08); padding: 4px 10px; border-radius: 6px; align-self: flex-start; border: 1px solid rgba(56, 189, 248, 0.15); }
-    .welcome-greet { margin: 0; font-size: 20px; font-weight: 800; color: var(--text-bright); }
-    .daily-quote { margin: 2px 0 0 0; font-size: 11px; color: #94a3b8; font-style: italic; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-    .streak-display { font-size: 11px; font-weight: 800; color: var(--accent-orange); background: rgba(251, 146, 60, 0.08); padding: 3px 8px; border-radius: 6px; align-self: flex-start; margin-top: 2px; border: 1px solid rgba(251, 146, 60, 0.15); }
-    
-    .sync-box { display: flex; flex-direction: column; gap: 6px; background: #151f32; padding: 8px; border-radius: 12px; border: 1px solid var(--border-light); }
-    .sync-actions { display: flex; gap: 6px; }
-    .sync-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-light); cursor: pointer; font-weight: 700; font-size: 11px; }
-    .sync-btn.export { background: rgba(52, 211, 153, 0.15); color: var(--primary-bright); }
-    .sync-btn.import { background: rgba(56, 189, 248, 0.15); color: var(--secondary-bright); }
-    .sync-input { padding: 5px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: var(--bg-main); color: white; font-size: 11px; font-weight: bold; width: 140px; text-align: center; }
+    /* AUTOMATIC DARK MODE (6 PM TO 6 AM) */
+    [data-auto-theme="dark"] {
+      --bg-main: #0c111b;
+      --sidebar-bg: #111827;
+      --topbar-tint: #132220;
+      --card-tint: #151f2e;
+      --card-tint-2: #171e30;
+      --surface-bg: #101725;
+      --text-main: #cbd5e1;
+      --text-bright: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.09);
+      --ring-track: rgba(255, 255, 255, 0.1);
+      --wire-color: rgba(255, 255, 255, 0.24);
+    }
 
-    .calendar-controls { display: flex; align-items: center; gap: 10px; }
-    .calendar-controls h2 { margin: 0; font-size: 15px; min-width: 110px; text-align: center; color: var(--text-bright); }
-    .calendar-controls button { background: #151f32; border: 1px solid var(--border-light); color: var(--text-main); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; }
-    
-    .cards-zone { flex: 1; padding: 20px 30px; overflow-y: auto; }
-    .cards-grid { display: flex; flex-direction: column; gap: 25px; width: 100%; }
-    
-    .card { background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid var(--border-light); width: 100%; }
-    .card h3 { margin-top: 0; margin-bottom: 15px; font-size: 15px; color: var(--text-bright); display: flex; align-items: center; gap: 8px; }
-    .card h3::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background-color: var(--primary-bright); box-shadow: 0 0 6px var(--primary-bright); }
-    
-    .calendar-grid-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; width: 100%; }
-    .chart-box { width: 100%; height: 200px; position: relative; }
+    * { box-sizing: border-box; font-family: 'Manrope', system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.5); }
 
-    /* CALENDAR GRID MATRIX */
-    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); grid-gap: 8px; width: 100%; }
-    .weekday-header { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; text-align: center; }
-    
-    .day { background: var(--day-bg); border: 1px solid var(--border-light); padding: 8px 4px; border-radius: 12px; text-align: center; font-size: 12px; color: var(--text-main); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 75px; height: auto; overflow: hidden; }
-    .day.checked { background: var(--checked-gradient); border-color: transparent; color: var(--text-bright); font-weight: 700; box-shadow: 0 4px 15px rgba(5, 149, 105, 0.3); }
-    .day.today { border: 2px solid var(--secondary-bright); background: rgba(56, 189, 248, 0.05); color: var(--secondary-bright); font-weight: 800; }
-    
-    /* LOCKED PAST DATES STYLING */
-    .day.locked { cursor: not-allowed; opacity: 0.45; background: #0f1622; border-style: dashed; }
-    .day.locked input[type="checkbox"] { cursor: not-allowed; opacity: 0.3; }
+    body {
+      margin: 0; display: flex; height: 100vh; width: 100%; overflow: hidden;
+      background-color: var(--bg-main); color: var(--text-main);
+      font-size: 15px;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
 
-    .checkbox-container { display: inline-block; position: relative; width: 16px; height: 16px; margin-top: 4px; }
-    .calendar input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 2px solid #475569; border-radius: 5px; cursor: pointer; background: rgba(0,0,0,0.2); margin: 0; }
+    /* ========= SIDEBAR ========= */
+    .sidebar {
+      width: 312px; background: var(--sidebar-bg); padding: 20px 16px;
+      display: flex; flex-direction: column; align-items: center;
+      border-right: 1px solid var(--border); overflow-y: auto; z-index: 20;
+      transition: background-color 0.35s ease;
+    }
+    .brand-logo { width: 100%; text-align: center; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .sidebar h2 {
+      margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.3px;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+    .brand-logo:hover h2 { transform: scale(1.02); }
+    .brand-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+
+    /* TIMER CARD */
+    .timer-container {
+      width: 100%; background: var(--surface-bg);
+      border: 1.5px solid rgba(var(--accent-rgb), 0.25);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      border-radius: 16px; padding: 15px; text-align: center; margin-bottom: 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .timer-container:hover {
+      transform: translateY(-2px);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.1);
+    }
+    .timer-mode-container { display: flex; background: var(--sidebar-bg); padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 9px; border: 1px solid var(--border); }
+    .mode-lbl { flex: 1; font-size: 11.5px; text-transform: uppercase; font-weight: 700; padding: 5px 6px; border-radius: 7px; cursor: pointer; color: var(--text-muted); transition: all 0.2s ease; }
+    .mode-lbl:hover { color: var(--accent); }
+    .mode-lbl.active { background: rgba(var(--accent-rgb), 0.14); color: var(--accent); }
+    .timer-display {
+      font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 700; margin: 8px 0 12px;
+      color: var(--text-bright); letter-spacing: -0.5px;
+    }
+    .timer-actions { display: flex; gap: 8px; }
+    .timer-btn {
+      flex: 1; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border: none; padding: 9px 10px; border-radius: 9px;
+      font-weight: 700; cursor: pointer; font-size: 13px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .timer-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .timer-btn.reset { background: var(--sidebar-bg); color: var(--text-bright); border: 1px solid var(--border); }
+    .timer-btn.reset:hover { border-color: var(--danger); color: var(--danger); }
+    .timer-sync-btn {
+      width: 100%; margin-top: 8px; background: rgba(var(--accent-rgb), 0.08);
+      border: 1px dashed rgba(var(--accent-rgb), 0.4); color: var(--accent);
+      border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .timer-sync-btn:hover { background: var(--accent); color: #fff; border-style: solid; }
+
+    .sidebar-section-title { align-self: flex-start; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 17px 0 6px 8px; font-weight: 800; }
+
+    .task {
+      width: 100%; background: transparent; padding: 10px 13px; margin: 2px 0;
+      border-radius: 11px; text-align: left; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-size: 14.5px;
+      color: var(--text-main); border: 1px solid transparent;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .task:hover {
+      background: rgba(var(--accent-rgb), 0.08); color: var(--accent);
+      transform: translateX(4px);
+    }
+    .task.active {
+      background: var(--topbar-tint); color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.28); font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    /* ========= HISTORY 3-WIRE TREE BRANCHES ========= */
+    .history-tree {
+      width: 100%; padding-left: 20px; margin: 2px 0 6px;
+      display: none; flex-direction: column; gap: 3px; position: relative;
+    }
+    .history-tree.open { display: flex; }
+    .history-tree::before {
+      content: ''; position: absolute; left: 10px; top: 0; bottom: 16px;
+      width: 2px; background: var(--wire-color); border-radius: 2px;
+    }
+    .wire-item {
+      position: relative; padding: 8px 12px 8px 18px; border-radius: 9px;
+      font-size: 13.5px; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; border: 1px solid transparent; transition: all 0.2s ease;
+    }
+    .wire-item::before {
+      content: ''; position: absolute; left: -10px; top: 50%;
+      width: 16px; height: 2px; background: var(--wire-color);
+      transition: background 0.2s ease;
+    }
+    .wire-item:hover { background: rgba(var(--accent-rgb), 0.08); color: var(--accent); transform: translateX(4px); }
+    .wire-item:hover::before { background: var(--accent); }
+    .wire-item.active { background: var(--topbar-tint); color: var(--accent); border-color: rgba(var(--accent-rgb), 0.28); font-weight: 700; }
+
+    /* ========= MAIN ========= */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-main); }
+
+    .topbar {
+      background: var(--topbar-tint); padding: 17px 30px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.14); gap: 16px;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .welcome-section { display: flex; flex-direction: column; gap: 6px; max-width: 54%; }
+    .meta-badges { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .digital-clock, .streak-display {
+      font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600;
+      padding: 4px 12px; border-radius: 99px; background: var(--surface-bg);
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease;
+    }
+    .digital-clock:hover, .streak-display:hover { transform: translateY(-1px); }
+    .digital-clock { color: var(--accent); }
+    .streak-display { color: #b45309; border-color: rgba(217, 119, 6, 0.25); }
+    [data-auto-theme="dark"] .streak-display { color: #fbbf24; }
+
+    .welcome-greet {
+      margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.4px;
+      color: var(--text-bright);
+    }
+    .daily-quote { margin: 0; font-size: 14px; color: var(--text-main); font-weight: 600; font-style: italic; opacity: 0.88; }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+    .sync-box { display: flex; flex-direction: column; gap: 5px; background: var(--surface-bg); padding: 8px 10px; border-radius: 13px; border: 1px solid var(--border); }
+    .sync-actions { display: flex; gap: 5px; }
+    .sync-btn {
+      padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg-main); color: var(--text-bright); cursor: pointer;
+      font-weight: 700; font-size: 11.5px; transition: all 0.2s ease;
+    }
+    .sync-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .sync-btn.export { color: var(--accent); }
+    .sync-btn.import { color: var(--accent-2); }
+    .sync-input { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-bright); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; width: 175px; text-align: center; outline: none; }
+    .sync-input:focus { border-color: var(--accent); }
+
+    .calendar-controls { display: flex; align-items: center; gap: 7px; background: var(--surface-bg); padding: 7px 9px; border-radius: 13px; border: 1px solid var(--border); }
+    .calendar-controls h2 { margin: 0; font-size: 15px; font-weight: 700; min-width: 128px; text-align: center; color: var(--text-bright); }
+    .calendar-controls button { background: var(--bg-main); border: 1px solid var(--border); color: var(--text-bright); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: all 0.2s ease; }
+    .calendar-controls button:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ========= CONTENT ZONE ========= */
+    .cards-zone { flex: 1; padding: 26px 32px; overflow-y: auto; background: var(--bg-main); }
+    .cards-grid { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1380px; margin: 0 auto; }
+
+    .card {
+      background: var(--card-tint); border-radius: 20px; padding: 24px 26px;
+      border: 1px solid rgba(var(--accent-rgb), 0.14); width: 100%;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.35s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(var(--accent-rgb), 0.3);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+    .card.alt-tint { background: var(--card-tint-2); border-color: rgba(var(--accent-2-rgb), 0.15); }
+    .card.alt-tint:hover { border-color: rgba(var(--accent-2-rgb), 0.32); }
+    .card h3 {
+      margin: 0 0 16px; font-size: 18px; font-weight: 800; color: var(--text-bright);
+      display: flex; align-items: center; gap: 9px;
+    }
+    .card h3::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+    .card.alt-tint h3::before { background: var(--accent-2); }
+
+    .calendar-grid-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; width: 100%; }
+    .chart-box { width: 100%; height: 235px; position: relative; }
+
+    /* ========= CALENDAR ========= */
+    .calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; width: 100%; }
+    .weekday-header { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; padding-bottom: 5px; }
+    .day {
+      background: var(--surface-bg); border: 1px solid var(--border); padding: 8px 4px;
+      border-radius: 12px; text-align: center; font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px; font-weight: 600; color: var(--text-main);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 92px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .day:not(.locked):hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.14); }
+    .day.checked { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+    .card.alt-tint .day.checked { background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+    .day.today { border: 2px solid var(--accent-2); color: var(--accent-2); }
+    .day.today.checked { color: #fff; }
+    .day.locked { cursor: not-allowed; opacity: 0.42; border-style: dashed; }
+
+    .checkbox-container { display: inline-block; position: relative; width: 18px; height: 18px; margin-top: 3px; }
+    .calendar input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border: 2px solid var(--text-muted); border-radius: 5px; cursor: pointer; background: var(--bg-main); margin: 0; }
     .day.checked input[type="checkbox"] { border-color: #fff; background: #fff; }
-    .checkbox-container::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); color: var(--primary-bright); font-size: 11px; font-weight: 900; }
+    .checkbox-container::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); color: var(--accent); font-size: 12px; font-weight: 900; }
     .day.checked .checkbox-container::after { transform: translate(-50%, -50%) scale(1); }
 
-    /* COUNTER BUTTONS */
-    .counter-container { display: flex; align-items: center; justify-content: space-between; gap: 2px; margin-top: auto; background: rgba(0,0,0,0.3); padding: 2px; border-radius: 6px; width: 100%; max-width: 52px; }
-    .counter-btn { background: #475569; color: white; border: none; font-size: 9px; font-weight: 900; width: 15px; height: 14px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
-    .counter-value { font-size: 10px; font-weight: 800; text-align: center; width: 16px; color: var(--text-bright); display: inline-block; line-height: 1; }
+    .study-time-lbl { font-size: 12px; font-weight: 700; color: var(--accent); margin: 2px 0; }
+    .day.checked .study-time-lbl { color: #fff; }
+    .counter-container { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin-top: auto; background: rgba(15, 23, 42, 0.08); padding: 2px; border-radius: 6px; width: 100%; max-width: 74px; }
+    .counter-btn { background: var(--bg-main); color: var(--text-bright); border: none; font-size: 11px; font-weight: 700; padding: 2px 5px; border-radius: 4px; cursor: pointer; }
+    .counter-btn:not(:disabled):hover { background: var(--accent); color: #fff; }
 
-    /* PROGRESS CIRCLES */
-    .progress-container { margin-top: 10px; border-top: 1px solid var(--border-light); padding-top: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .mini-circle { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; border: 1px solid var(--border-light); color: var(--text-bright); }
-    .stats-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .progress-container { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .mini-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text-bright); }
+    .stats-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 14.5px; font-weight: 600; color: var(--text-muted); }
 
-    /* 📋 SCRATCHPAD CARD ENHANCEMENT */
-    .scratch-container { max-width: 600px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px 0; }
-    .scratch-item { 
-      display: flex; align-items: center; justify-content: space-between;
-      background: #151f32; padding: 6px 18px; 
-      border-radius: 30px; border: 1px solid var(--border-light); 
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    .scratch-item:hover { border-color: var(--secondary-bright); }
-    .scratch-input { 
-      flex: 1; background: transparent; border: none; 
-      color: var(--text-bright); font-size: 14px; font-weight: 600; 
-      padding: 8px 5px; outline: none;
-    }
-    .scratch-checkbox { 
-      width: 20px; height: 20px; 
-      appearance: none; -webkit-appearance: none;
-      border: 2px solid #475569; border-radius: 6px;
-      cursor: pointer; position: relative; margin-left: 12px;
-      background: rgba(0,0,0,0.2); transition: all 0.2s;
-    }
-    .scratch-checkbox:checked { background: var(--primary-bright); border-color: var(--primary-bright); }
-    .scratch-checkbox:checked::after {
-      content: '✓'; position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -51%); color: #0b0f19;
-      font-weight: 900; font-size: 13px;
-    }
-    .scratch-item.done { opacity: 0.5; background: rgba(0,0,0,0.1); }
+    /* ========= DAILY 4-DOT TRACKER ========= */
+    .daily-dots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 12px; }
+    .dot-subject-card { background: var(--surface-bg); border: 1px solid var(--border); border-radius: 13px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .dot-subject-card:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), 0.35); }
+    .dot-subject-name { font-size: 14px; font-weight: 700; color: var(--text-bright); }
+    .dot-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dot-btn { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-muted); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .dot-circle { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); opacity: 0.45; }
+    .dot-btn.on { border-color: var(--accent); color: var(--accent); background: var(--topbar-tint); }
+    .dot-btn.on .dot-circle { background: var(--accent); opacity: 1; }
+
+    /* ========= ALARMS ========= */
+    .alarm-form { display: grid; grid-template-columns: 155px 1fr 130px auto; gap: 11px; margin-bottom: 16px; background: var(--surface-bg); padding: 14px; border-radius: 15px; border: 1px solid var(--border); }
+    .alarm-input { padding: 10px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-bright); font-size: 14.5px; outline: none; }
+    .alarm-input:focus { border-color: var(--accent); }
+    .alarm-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .alarm-list { display: flex; flex-direction: column; gap: 10px; }
+    .alarm-card { background: var(--surface-bg); padding: 15px 18px; border-radius: 15px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; transition: transform 0.2s ease; }
+    .alarm-card:hover { transform: translateX(3px); border-color: rgba(var(--accent-rgb), 0.3); }
+    .alarm-time { font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 700; color: var(--accent); }
+    .alarm-label { font-size: 15px; font-weight: 700; color: var(--text-bright); }
+    .alarm-meta { font-size: 12.5px; color: var(--text-muted); }
+
+    .alarm-modal, .vocab-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; backdrop-filter: blur(4px); }
+    .alarm-modal-box { background: var(--surface-bg); border: 1.5px solid var(--accent); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); border-radius: 20px; padding: 30px; text-align: center; max-width: 390px; width: 100%; }
+
+    /* ========= SCRATCHPAD & NOTES ========= */
+    .scratch-container { max-width: 720px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 11px; }
+    .scratch-item { display: flex; align-items: center; justify-content: space-between; background: var(--surface-bg); padding: 9px 20px; border-radius: 99px; border: 1px solid var(--border); transition: transform 0.2s ease, border-color 0.2s ease; }
+    .scratch-item:hover { transform: translateX(3px); border-color: var(--accent); }
+    .scratch-input { flex: 1; background: transparent; border: none; color: var(--text-bright); font-size: 15.5px; font-weight: 600; padding: 8px 6px; outline: none; }
+    .scratch-checkbox { width: 22px; height: 22px; appearance: none; -webkit-appearance: none; border: 2px solid var(--text-muted); border-radius: 6px; cursor: pointer; position: relative; margin-left: 12px; background: var(--bg-main); }
+    .scratch-checkbox:checked { background: var(--accent); border-color: var(--accent); }
+    .scratch-checkbox:checked::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); color: #fff; font-weight: 900; font-size: 13px; }
+    .scratch-item.done { opacity: 0.5; }
     .scratch-item.done .scratch-input { text-decoration: line-through; color: var(--text-muted); }
 
-    /* 📝 QUICK NOTES PAD */
-    .notes-textarea { width: 100%; height: 350px; background: #151f32; border: 1px solid var(--border-light); border-radius: 12px; padding: 15px; color: var(--text-bright); font-size: 14px; line-height: 1.6; outline: none; resize: none; }
-    .notes-textarea:focus { border-color: var(--secondary-bright); }
+    .notes-textarea { width: 100%; height: 420px; background: var(--surface-bg); border: 1px solid var(--border); border-radius: 15px; padding: 18px; color: var(--text-bright); font-size: 15.5px; line-height: 1.75; outline: none; resize: none; }
+    .notes-textarea:focus { border-color: var(--accent); }
 
-    /* 📖 VOCAB VAULT STYLING */
-    .vocab-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 20px; background: #151f32; padding: 15px; border-radius: 12px; border: 1px solid var(--border-light); }
-    .vocab-input { padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: var(--bg-main); color: white; font-size: 13px; outline: none; }
-    .vocab-btn { background: var(--checked-gradient); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .vocab-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
-    .vocab-card { background: #151f32; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; }
-    .vocab-word { font-size: 15px; font-weight: 800; color: var(--secondary-bright); }
-    .vocab-meaning { font-size: 13px; color: var(--primary-bright); font-weight: 600; margin-top: 2px; }
-    .vocab-sentence { font-size: 12px; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+    /* ========= UPGRADED VOCAB WALLET (ROOT WORD HUB + POPUP) ========= */
+    .vocab-form-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      margin-bottom: 18px; background: var(--surface-bg); padding: 18px;
+      border-radius: 16px; border: 1px solid var(--border);
+    }
+    .vocab-field { display: flex; flex-direction: column; gap: 5px; }
+    .vocab-field.full { grid-column: 1 / -1; }
+    .vocab-field label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .vocab-input { padding: 10px 13px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-bright); font-size: 14.5px; font-weight: 500; outline: none; width: 100%; }
+    .vocab-input:focus { border-color: var(--accent); }
+    .vocab-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s ease; }
+    .vocab-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .vocab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+    .vocab-card {
+      background: var(--surface-bg); padding: 15px 18px; border-radius: 14px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .vocab-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 18px rgba(var(--accent-rgb), 0.1); }
+    .vocab-root-badge { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--topbar-tint); border: 1px solid rgba(var(--accent-rgb), 0.25); padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+    .vocab-word { font-size: 17px; font-weight: 800; color: var(--text-bright); }
+    .vocab-meaning { font-size: 14px; color: var(--text-muted); font-weight: 600; margin-top: 3px; }
+    .vocab-tap-hint { font-size: 11.5px; color: var(--accent-2); font-weight: 600; margin-top: 8px; }
 
-    /* SYLLABUS LAYOUT */
-    .syllabus-layout { display: grid; grid-template-columns: 260px 1fr; gap: 25px; }
-    .syllabus-side-card { background: var(--card-bg); border-radius: 16px; padding: 20px; border: 1px solid var(--border-light); text-align: center; display: flex; flex-direction: column; align-items: center; position: sticky; top: 20px; }
-    .circle-progress { width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin: 12px 0; color: var(--text-bright); position: relative; }
-    .syllabus-table-card { background: var(--card-bg); border-radius: 16px; padding: 20px; border: 1px solid var(--border-light); overflow-x: auto; width: 100%; }
-    .syllabus-table { width: 100%; border-collapse: collapse; text-align: left; }
-    .syllabus-table th, .syllabus-table td { padding: 12px 10px; border-bottom: 1px solid var(--border-light); font-size: 13px; font-weight: 600; }
-    .status-select { padding: 6px 10px; border-radius: 8px; border: 1px solid #475569; font-weight: 700; cursor: pointer; width: 100%; background: var(--bg-main); color: white; }
+    /* VOCAB SUMMARY POPUP MODAL */
+    .vocab-modal-box {
+      background: var(--surface-bg); border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      border-radius: 20px; padding: 24px 26px;
+      max-width: 500px; width: 100%; max-height: 85vh; overflow-y: auto;
+      position: relative;
+    }
+    .vpop-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .vpop-title { margin: 4px 0 0; font-size: 24px; font-weight: 800; color: var(--text-bright); }
+    .vpop-close { background: var(--sidebar-bg); border: 1px solid var(--border); color: var(--text-bright); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 15px; }
+    .vpop-section { background: var(--card-tint); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; margin-bottom: 10px; }
+    .vpop-section.alt { background: var(--card-tint-2); }
+    .vpop-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--accent); margin-bottom: 4px; }
+    .vpop-section.alt .vpop-label { color: var(--accent-2); }
+    .vpop-val { font-size: 14.5px; font-weight: 600; color: var(--text-bright); line-height: 1.55; }
 
-    /* 📖 MATH FORMULA BOOK CARD STYLING */
-    .math-book-card { background: #131d2e; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 16px; padding: 20px; margin-bottom: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-    .math-book-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; margin-bottom: 15px; }
-    .math-book-title { font-size: 15px; font-weight: 900; color: var(--secondary-bright); display: flex; align-items: center; gap: 8px; }
-    .book-nav-btn { background: #1e293b; border: 1px solid var(--border-light); color: var(--text-bright); padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .book-nav-btn:hover { border-color: var(--secondary-bright); background: #24344d; }
-    .book-page-tab-strip { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; padding-bottom: 5px; }
-    .book-tab-btn { background: #1e293b; border: 1px solid var(--border-light); color: var(--text-muted); font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-    .book-tab-btn.active { background: rgba(56, 189, 248, 0.15); color: var(--secondary-bright); border-color: var(--secondary-bright); }
-    .book-content-scroll { max-height: 320px; overflow-y: auto; font-size: 12px; padding-right: 5px; }
-    .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
-    .book-cell { background: #1a263c; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04); display: flex; justify-content: space-between; align-items: center; }
-    .book-cell span:first-child { color: var(--text-muted); font-weight: 700; }
-    .book-cell span:last-child { color: var(--primary-bright); font-weight: 900; }
-    .book-table-row { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px dotted rgba(255,255,255,0.06); }
-    .book-table-row:nth-child(even) { background: rgba(255,255,255,0.02); border-radius: 4px; }
+    /* ========= SYLLABUS & MATH BOOK ========= */
+    .syllabus-layout { display: grid; grid-template-columns: 270px 1fr; gap: 24px; max-width: 1380px; margin: 0 auto; width: 100%; }
+    .syllabus-side-card, .syllabus-table-card { background: var(--card-tint); border-radius: 20px; padding: 22px; border: 1px solid rgba(var(--accent-rgb), 0.14); }
+    .syllabus-side-card { text-align: center; display: flex; flex-direction: column; align-items: center; position: sticky; top: 0; height: fit-content; }
+    .syllabus-side-card h3 { color: var(--text-bright); font-weight: 800; font-size: 18px; }
+    .circle-progress { width: 128px; height: 128px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 26px; margin: 14px 0; color: var(--text-bright); }
+    .syllabus-table { width: 100%; border-collapse: collapse; text-align: left; background: var(--surface-bg); border-radius: 13px; overflow: hidden; }
+    .syllabus-table th { padding: 12px 13px; background: var(--topbar-tint); border-bottom: 1px solid var(--border); font-size: 12px; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; }
+    .syllabus-table td { padding: 13px 13px; border-bottom: 1px solid var(--border); font-size: 14.5px; font-weight: 600; color: var(--text-bright); }
+    .syllabus-table tbody tr:hover td { background: rgba(var(--accent-rgb), 0.06); }
+    .status-select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font-weight: 600; font-size: 13.5px; cursor: pointer; width: 100%; background: var(--bg-main); color: var(--text-bright); outline: none; }
+
+    .ch-dot-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .ch-dot { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .ch-dot.on { border-color: var(--accent); background: var(--topbar-tint); color: var(--accent); }
+
+    .math-book-card { background: var(--surface-bg); border: 1px solid rgba(var(--accent-rgb), 0.24); border-radius: 16px; padding: 18px; margin-bottom: 22px; }
+    .math-book-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .math-book-title { font-size: 15.5px; font-weight: 800; color: var(--accent); }
+    .book-nav-btn { background: var(--bg-main); border: 1px solid var(--border); color: var(--text-bright); padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .book-nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .book-page-tab-strip { display: flex; gap: 7px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .book-tab-btn { background: var(--bg-main); border: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 99px; cursor: pointer; white-space: nowrap; }
+    .book-tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+    .book-content-scroll { max-height: 320px; overflow-y: auto; font-size: 13.5px; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 8px; }
+    .book-cell { background: var(--bg-main); padding: 8px 11px; border-radius: 9px; border: 1px solid var(--border); display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 14px; }
+    .book-cell span:first-child { color: var(--text-muted); }
+    .book-cell span:last-child { color: var(--accent); font-weight: 700; }
+    .book-table-row { display: flex; justify-content: space-between; padding: 7px 11px; border-bottom: 1px solid var(--border); font-family: 'IBM Plex Mono', monospace; font-size: 14px; }
 
     @media (max-width: 768px) {
       body { flex-direction: column; overflow-y: auto; height: auto; }
-      .sidebar { width: 100%; padding: 15px; border-right: none; border-bottom: 1px solid var(--border-light); }
-      .topbar { padding: 15px; flex-direction: column; text-align: center; gap: 12px; }
-      .welcome-section { max-width: 100%; }
-      .sync-box { width: 100%; }
-      .calendar-controls { width: 100%; justify-content: center; }
-      .cards-zone { padding: 15px; }
-      .calendar-grid-row { grid-template-columns: 1fr; }
-      .calendar { grid-gap: 4px; }
-      .day { min-height: 72px; padding: 4px 1px; font-size: 11px; }
-      .counter-container { max-width: 100%; width: 95%; padding: 1px 2px; }
-      .counter-value { font-size: 9px; width: 12px; }
-      .counter-btn { width: 13px; height: 13px; font-size: 8px; }
-      .syllabus-layout { grid-template-columns: 1fr; }
-      .vocab-form { grid-template-columns: 1fr; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px 14px; }
+      .topbar { flex-direction: column; text-align: center; padding: 14px; }
+      .welcome-section { max-width: 100%; align-items: center; }
+      .meta-badges, .topbar-right { justify-content: center; width: 100%; }
+      .sync-box, .calendar-controls { width: 100%; justify-content: center; }
+      .sync-input { width: 100%; }
+      .cards-zone { padding: 16px 14px; }
+      .card { padding: 18px; }
+      .calendar-grid-row, .syllabus-layout, .vocab-form-grid, .alarm-form { grid-template-columns: 1fr; }
+      .syllabus-side-card { position: static; }
+      .calendar { gap: 4px; }
+      .day { min-height: 78px; font-size: 12.5px; }
     }
   </style>
 </head>
 <body>
 
   <div class="sidebar">
-    <h2>DASHBOARD 2026</h2>
+    <div class="brand-logo">
+      <h2>UTKARSH'S SANCTUARY</h2>
+      <div class="brand-sub" id="modeBadge">Auto Day / Night (6PM–6AM)</div>
+    </div>
 
-    <!-- STOPWATCH & 3H POMODORO TIMER ENGINE -->
     <div class="timer-container">
       <div class="timer-mode-container">
         <span id="mode-sw" class="mode-lbl active" onclick="switchTimerMode('sw')">Stopwatch</span>
         <span id="mode-pomo" class="mode-lbl" onclick="switchTimerMode('pomo')">3H Pomo</span>
       </div>
       <div class="timer-display" id="stopwatchDisplay">00:00:00</div>
-      <button class="timer-btn" id="startStopBtn" onclick="toggleTimer()">Start</button>
-      <button class="timer-btn reset" onclick="resetTimer()">Reset</button>
+      <div class="timer-actions">
+        <button class="timer-btn" id="startStopBtn" onclick="toggleTimer()">Start</button>
+        <button class="timer-btn reset" onclick="resetTimer()">Reset</button>
+      </div>
+      <button class="timer-sync-btn" onclick="syncTimerToToday()">⚡ + Add Timer to Today's Study</button>
     </div>
 
     <div class="sidebar-section-title">Daily Tracking</div>
-    <div class="task active" id="tab-self" onclick="switchView('self')">Self Discipline</div>
-    <div class="task" id="tab-study" onclick="switchView('study')">Study Architecture</div>
+    <div class="task active" id="tab-self" onclick="switchView('self')">🌿 Self Discipline</div>
+    <div class="task" id="tab-study" onclick="switchView('study')">📊 Study Architecture</div>
+    <div class="task" id="tab-alarms" onclick="switchView('alarms')">⏰ Study Alarms</div>
     <div class="task" id="tab-scratchpad" onclick="switchView('scratchpad')">📋 Daily Scratchpad</div>
     <div class="task" id="tab-notes" onclick="switchView('notes')">📝 Quick Notes Pad</div>
-    <div class="task" id="tab-vocab" onclick="switchView('vocab')">📖 English Vocab Vault</div>
-    
-    <div class="sidebar-section-title">Surya 2.0 Batch Syllabus</div>
+    <div class="task" id="tab-vocab" onclick="switchView('vocab')">📖 Vocab Wallet</div>
+
+    <div class="sidebar-section-title">My Syllabus</div>
+    <div class="task" id="tab-arithmetic" onclick="switchView('arithmetic')">➗ CGL Arithmetic</div>
     <div class="task" id="tab-math" onclick="switchView('math')">📐 Advanced Maths</div>
     <div class="task" id="tab-english" onclick="switchView('english')">📖 English Grammar</div>
     <div class="task" id="tab-reasoning" onclick="switchView('reasoning')">🧠 Reasoning Matrix</div>
     <div class="task" id="tab-science" onclick="switchView('science')">🔬 Science Module</div>
-    <div class="task" id="tab-history" onclick="switchView('history')">📜 History Chronicles</div>
+
+    <div class="task" id="tab-history-parent" onclick="toggleHistoryWires()">📜 History Chronicles</div>
+    <div class="history-tree" id="historyWires">
+      <div class="wire-item" id="tab-history_ancient" onclick="switchView('history_ancient')">🏛️ Ancient</div>
+      <div class="wire-item" id="tab-history_medieval" onclick="switchView('history_medieval')">🏰 Medieval</div>
+      <div class="wire-item" id="tab-history_modern" onclick="switchView('history_modern')">🇮🇳 Modern</div>
+    </div>
+
     <div class="task" id="tab-geography" onclick="switchView('geography')">🌍 Geography Axis</div>
     <div class="task" id="tab-polity" onclick="switchView('polity')">⚖️ Indian Polity</div>
     <div class="task" id="tab-economics" onclick="switchView('economics')">📊 Indian Economics</div>
@@ -239,24 +453,31 @@
   <div class="main">
     <div class="topbar">
       <div class="welcome-section">
-        <div class="digital-clock" id="liveClock">00:00:00 AM</div>
-        <h1 class="welcome-greet" id="greetingText">Good Day, Utkarsh!</h1>
-        <p class="daily-quote" id="quoteText">"Your competition is preparing while you rest."</p>
-        <div id="streakText" class="streak-display">🔥 Study Streak: 0 Days</div>
-      </div>
-      
-      <div class="sync-box">
-        <div class="sync-actions">
-          <button class="sync-btn export" onclick="exportDataString()">📤 Backup</button>
-          <button class="sync-btn import" onclick="importDataString()">📥 Fetch</button>
+        <div class="meta-badges">
+          <div class="digital-clock" id="liveClock">00:00:00 AM</div>
+          <div id="streakText" class="streak-display">🔥 Streak: 0 Days</div>
         </div>
-        <input type="text" id="syncTokenField" class="sync-input" placeholder="Data Code String" onclick="this.select()">
+        <h1 class="welcome-greet" id="greetingText">Good Day, Utkarsh!</h1>
+        <p class="daily-quote" id="quoteText">"Your competition is preparing while you rest. Secure your post."</p>
       </div>
 
-      <div class="calendar-controls" id="calControls">
-        <button onclick="prevMonth()">◀</button>
-        <h2 id="monthTitle">August 2026</h2>
-        <button onclick="nextMonth()">▶</button>
+      <div class="topbar-right">
+        <div class="sync-box">
+          <div class="sync-actions">
+            <button class="sync-btn export" onclick="downloadBackupFile()" title="Save full data + timer">💾 File Save</button>
+            <button class="sync-btn import" onclick="document.getElementById('backupFileInput').click()" title="Load full data + timer">📂 Load</button>
+            <input type="file" id="backupFileInput" accept=".json" style="display:none;" onchange="uploadBackupFile(event)">
+            <button class="sync-btn export" onclick="exportDataString()" title="Copy backup code (includes exact timer)">📋 Code</button>
+            <button class="sync-btn import" onclick="importDataString()" title="Paste code & sync timer">📥</button>
+          </div>
+          <input type="text" id="syncTokenField" class="sync-input" placeholder="Paste Code to Sync Timer/Data" onclick="this.select()">
+        </div>
+
+        <div class="calendar-controls" id="calControls">
+          <button onclick="prevMonth()">◀</button>
+          <h2 id="monthTitle">December 2026</h2>
+          <button onclick="nextMonth()">▶</button>
+        </div>
       </div>
     </div>
 
@@ -276,7 +497,7 @@
               <div class="stats-lbl" id="meditationStats">0 / 0</div>
             </div>
           </div>
-          <div class="card">
+          <div class="card alt-tint">
             <h3>Workout</h3>
             <div class="calendar" id="workoutCalendar"></div>
             <div class="progress-container">
@@ -290,98 +511,139 @@
       <!-- 2. STUDY ARCHITECTURE -->
       <div class="cards-grid" id="view-study" style="display:none;">
         <div class="card">
-          <h3>Study Hours Progression Curve</h3>
+          <h3>Study Time Curve (Hours & Half-Hours)</h3>
           <div class="chart-box"><canvas id="studyCurveChart"></canvas></div>
         </div>
+
+        <div class="card alt-tint">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0;">Daily Subject Dots (N • B • M • R)</h3>
+            <input type="date" id="dotTrackerDate" class="alarm-input" style="padding:6px 11px; font-size:13px;" onchange="renderDailySubjectDots()">
+          </div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+            <strong>N</strong> = Notes &nbsp;|&nbsp; <strong>B</strong> = Books &nbsp;|&nbsp; <strong>M</strong> = Mock &nbsp;|&nbsp; <strong>R</strong> = Revision
+          </div>
+          <div class="daily-dots-grid" id="dailySubjectDotsGrid"></div>
+        </div>
+
         <div class="card">
-          <h3>Study Calendar</h3>
+          <h3>Study Calendar (Exact Hours & Minutes)</h3>
           <div class="calendar" id="studyCalendar"></div>
           <div class="progress-container">
             <div class="mini-circle" id="studyProgress">0%</div>
-            <div class="stats-lbl" id="studyStats">0h / 0h</div>
+            <div class="stats-lbl" id="studyStats">0h 0m / 0h</div>
           </div>
         </div>
       </div>
 
-      <!-- 3. DAILY SCRATCHPAD DESK -->
+      <!-- 3. STUDY ALARMS -->
+      <div class="cards-grid" id="view-alarms" style="display:none;">
+        <div class="card">
+          <h3>Utkarsh's Study Alarms & Phone Alerts</h3>
+          <div class="alarm-form">
+            <input type="time" id="alarmTime" class="alarm-input">
+            <input type="text" id="alarmLabel" class="alarm-input" placeholder="Alarm title (e.g. Arithmetic Practice, Vocab)">
+            <select id="alarmRepeat" class="alarm-input">
+              <option value="daily">Daily</option>
+              <option value="once">Once</option>
+            </select>
+            <button class="alarm-btn" onclick="addStudyAlarm()">+ Set Alarm</button>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+            Click <strong>📲 Phone (.ics)</strong> on any alarm to add a real ringing alarm into your phone's Clock/Calendar!
+            <button onclick="playCalmChime()" style="margin-left:10px; background:var(--surface-bg); color:var(--accent); border:1px solid var(--border); padding:4px 10px; border-radius:7px; cursor:pointer; font-size:12px; font-weight:700;">🔊 Test Sound</button>
+          </div>
+          <div class="alarm-list" id="alarmListContainer"></div>
+        </div>
+      </div>
+
+      <!-- 4. SCRATCHPAD -->
       <div class="cards-grid" id="view-scratchpad" style="display:none;">
         <div class="card">
-          <h3 style="margin-bottom: 20px; text-align: center;">🎯 Daily Target Milestones</h3>
+          <h3 style="margin-bottom:18px; justify-content:center;">🎯 Utkarsh's Daily Target Milestones</h3>
           <div class="scratch-container">
-            <div class="scratch-item" id="item-task1">
-              <input type="text" id="input-task1" class="scratch-input" placeholder="Task Target #1..." oninput="saveScratchText('task1')">
-              <input type="checkbox" id="chk-task1" class="scratch-checkbox" onchange="toggleScratchRow('task1')">
-            </div>
-            <div class="scratch-item" id="item-task2">
-              <input type="text" id="input-task2" class="scratch-input" placeholder="Task Target #2..." oninput="saveScratchText('task2')">
-              <input type="checkbox" id="chk-task2" class="scratch-checkbox" onchange="toggleScratchRow('task2')">
-            </div>
-            <div class="scratch-item" id="item-task3">
-              <input type="text" id="input-task3" class="scratch-input" placeholder="Task Target #3..." oninput="saveScratchText('task3')">
-              <input type="checkbox" id="chk-task3" class="scratch-checkbox" onchange="toggleScratchRow('task3')">
-            </div>
-            <div class="scratch-item" id="item-task4">
-              <input type="text" id="input-task4" class="scratch-input" placeholder="Task Target #4..." oninput="saveScratchText('task4')">
-              <input type="checkbox" id="chk-task4" class="scratch-checkbox" onchange="toggleScratchRow('task4')">
-            </div>
-            <div class="scratch-item" id="item-task5">
-              <input type="text" id="input-task5" class="scratch-input" placeholder="Task Target #5..." oninput="saveScratchText('task5')">
-              <input type="checkbox" id="chk-task5" class="scratch-checkbox" onchange="toggleScratchRow('task5')">
-            </div>
-            <div class="scratch-item" id="item-task6">
-              <input type="text" id="input-task6" class="scratch-input" placeholder="Task Target #6..." oninput="saveScratchText('task6')">
-              <input type="checkbox" id="chk-task6" class="scratch-checkbox" onchange="toggleScratchRow('task6')">
-            </div>
-            <div class="scratch-item" id="item-task7">
-              <input type="text" id="input-task7" class="scratch-input" placeholder="Task Target #7..." oninput="saveScratchText('task7')">
-              <input type="checkbox" id="chk-task7" class="scratch-checkbox" onchange="toggleScratchRow('task7')">
-            </div>
-            <div class="scratch-item" id="item-task8">
-              <input type="text" id="input-task8" class="scratch-input" placeholder="Task Target #8..." oninput="saveScratchText('task8')">
-              <input type="checkbox" id="chk-task8" class="scratch-checkbox" onchange="toggleScratchRow('task8')">
-            </div>
+            <div class="scratch-item" id="item-task1"><input type="text" id="input-task1" class="scratch-input" placeholder="Task Target #1..." oninput="saveScratchText('task1')"><input type="checkbox" id="chk-task1" class="scratch-checkbox" onchange="toggleScratchRow('task1')"></div>
+            <div class="scratch-item" id="item-task2"><input type="text" id="input-task2" class="scratch-input" placeholder="Task Target #2..." oninput="saveScratchText('task2')"><input type="checkbox" id="chk-task2" class="scratch-checkbox" onchange="toggleScratchRow('task2')"></div>
+            <div class="scratch-item" id="item-task3"><input type="text" id="input-task3" class="scratch-input" placeholder="Task Target #3..." oninput="saveScratchText('task3')"><input type="checkbox" id="chk-task3" class="scratch-checkbox" onchange="toggleScratchRow('task3')"></div>
+            <div class="scratch-item" id="item-task4"><input type="text" id="input-task4" class="scratch-input" placeholder="Task Target #4..." oninput="saveScratchText('task4')"><input type="checkbox" id="chk-task4" class="scratch-checkbox" onchange="toggleScratchRow('task4')"></div>
+            <div class="scratch-item" id="item-task5"><input type="text" id="input-task5" class="scratch-input" placeholder="Task Target #5..." oninput="saveScratchText('task5')"><input type="checkbox" id="chk-task5" class="scratch-checkbox" onchange="toggleScratchRow('task5')"></div>
+            <div class="scratch-item" id="item-task6"><input type="text" id="input-task6" class="scratch-input" placeholder="Task Target #6..." oninput="saveScratchText('task6')"><input type="checkbox" id="chk-task6" class="scratch-checkbox" onchange="toggleScratchRow('task6')"></div>
+            <div class="scratch-item" id="item-task7"><input type="text" id="input-task7" class="scratch-input" placeholder="Task Target #7..." oninput="saveScratchText('task7')"><input type="checkbox" id="chk-task7" class="scratch-checkbox" onchange="toggleScratchRow('task7')"></div>
+            <div class="scratch-item" id="item-task8"><input type="text" id="input-task8" class="scratch-input" placeholder="Task Target #8..." oninput="saveScratchText('task8')"><input type="checkbox" id="chk-task8" class="scratch-checkbox" onchange="toggleScratchRow('task8')"></div>
           </div>
         </div>
       </div>
 
-      <!-- 4. QUICK NOTES PAD -->
+      <!-- 5. NOTES PAD -->
       <div class="cards-grid" id="view-notes" style="display:none;">
         <div class="card">
-          <h3>📝 Personal Study Desk Notes</h3>
+          <h3>Utkarsh's Study Desk Notes</h3>
           <textarea id="quickNotesPad" class="notes-textarea" placeholder="Type any important notes, formulas, reminders or links here... (Auto Saved)" oninput="saveNotesData()"></textarea>
         </div>
       </div>
 
-      <!-- 5. ENGLISH VOCAB VAULT -->
+      <!-- 6. VOCAB WALLET (ROOT WORD HUB) -->
       <div class="cards-grid" id="view-vocab" style="display:none;">
         <div class="card">
-          <h3>📖 Personal English Vocab Vault</h3>
-          <div class="vocab-form">
-            <input type="text" id="vWord" class="vocab-input" placeholder="Word (e.g. Diligent)">
-            <input type="text" id="vMeaning" class="vocab-input" placeholder="Meaning (e.g. Hardworking)">
-            <input type="text" id="vSentence" class="vocab-input" placeholder="Example Sentence (Optional)">
-            <button class="vocab-btn" onclick="addNewVocab()">Save Word</button>
+          <h3>Utkarsh's Vocab Wallet (Root-Word Hub)</h3>
+          <div class="vocab-form-grid">
+            <div class="vocab-field">
+              <label>Root Word</label>
+              <input type="text" id="vRoot" class="vocab-input" placeholder="e.g. DICT / PHIL / CIDE">
+            </div>
+            <div class="vocab-field">
+              <label>Word / Term *</label>
+              <input type="text" id="vWord" class="vocab-input" placeholder="e.g. Diligent">
+            </div>
+            <div class="vocab-field full">
+              <label>Meaning (Hindi / English) *</label>
+              <input type="text" id="vMeaning" class="vocab-input" placeholder="e.g. Hardworking / Mehnati">
+            </div>
+            <div class="vocab-field">
+              <label>Synonyms</label>
+              <input type="text" id="vSynonyms" class="vocab-input" placeholder="e.g. Industrious, Assiduous">
+            </div>
+            <div class="vocab-field">
+              <label>Antonyms</label>
+              <input type="text" id="vAntonyms" class="vocab-input" placeholder="e.g. Lazy, Idle, Indolent">
+            </div>
+            <div class="vocab-field">
+              <label>Homonyms (if any)</label>
+              <input type="text" id="vHomonyms" class="vocab-input" placeholder="e.g. Accept / Except">
+            </div>
+            <div class="vocab-field">
+              <label>Idioms / Phrases</label>
+              <input type="text" id="vIdioms" class="vocab-input" placeholder="e.g. Burn the midnight oil">
+            </div>
+            <div class="vocab-field full">
+              <label>Daily Use Example</label>
+              <input type="text" id="vSentence" class="vocab-input" placeholder="e.g. Utkarsh is diligent about his daily revision.">
+            </div>
+            <div class="vocab-field full" style="align-items:flex-end;">
+              <button class="vocab-btn" onclick="addNewVocab()">+ Save to Vocab Wallet</button>
+            </div>
+          </div>
+          <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+            Kisi bhi saved word par click karo uska poora <strong>nichod pop-up</strong> dekhne ke liye.
           </div>
           <div class="vocab-list" id="vocabListContainer"></div>
         </div>
       </div>
 
-      <!-- 6. GENERAL SYLLABUS WORKSPACE -->
+      <!-- 7. SYLLABUS -->
       <div class="syllabus-layout" id="view-syllabus" style="display:none;">
         <div class="syllabus-side-card">
-          <h3 id="syllabusSubjectTitle" style="margin:0;">Subject</h3>
+          <h3 id="syllabusSubjectTitle" style="margin:0; justify-content:center;">Subject</h3>
           <div class="circle-progress" id="syllabusCircle">0%</div>
-          <div id="syllabusCountText" style="font-size:11px; font-weight:700; color:var(--text-muted);">0 of 0 Completed</div>
+          <div id="syllabusCountText" style="font-family:'IBM Plex Mono', monospace; font-size:14px; font-weight:700; color:var(--text-muted);">0 of 0 Done</div>
         </div>
-
         <div class="syllabus-table-card">
-          <!-- 📖 MULTI-PAGE MATH FORMULA BOOKLET (SHOWN EXCLUSIVELY ON ADVANCED MATHS VIEW) -->
           <div id="mathFormulaBook" class="math-book-card" style="display:none;">
             <div class="math-book-header">
               <div class="math-book-title">📖 Advanced Math Formula & Calculation Vault</div>
               <div style="display:flex; gap:6px;">
-                <button class="book-nav-btn" onclick="navMathBook(-1)">◀ Prev Page</button>
-                <button class="book-nav-btn" onclick="navMathBook(1)">Next Page ▶</button>
+                <button class="book-nav-btn" onclick="navMathBook(-1)">◀ Prev</button>
+                <button class="book-nav-btn" onclick="navMathBook(1)">Next ▶</button>
               </div>
             </div>
             <div class="book-page-tab-strip">
@@ -393,9 +655,8 @@
             </div>
             <div id="mathBookContent" class="book-content-scroll"></div>
           </div>
-
           <table class="syllabus-table">
-            <thead><tr><th style="width:15%">#</th><th style="width:55%">Chapter</th><th style="width:30%">Status</th></tr></thead>
+            <thead><tr><th style="width:8%">#</th><th style="width:40%">Chapter</th><th style="width:27%">Dots (N/B/M/R)</th><th style="width:25%">Status</th></tr></thead>
             <tbody id="syllabusTableBody"></tbody>
           </table>
         </div>
@@ -403,40 +664,196 @@
     </div>
   </div>
 
+  <!-- VOCAB SUMMARY POPUP MODAL -->
+  <div class="vocab-modal" id="vocabModal" onclick="if(event.target === this) closeVocabModal()">
+    <div class="vocab-modal-box">
+      <div class="vpop-header">
+        <div>
+          <span class="vocab-root-badge" id="vpopRoot">ROOT</span>
+          <h2 class="vpop-title" id="vpopWord">Word</h2>
+        </div>
+        <button class="vpop-close" onclick="closeVocabModal()">✕</button>
+      </div>
+      <div id="vpopBody"></div>
+    </div>
+  </div>
+
+  <!-- ALARM MODAL -->
+  <div class="alarm-modal" id="alarmModal">
+    <div class="alarm-modal-box">
+      <div style="font-size:46px; margin-bottom:10px;">⏰</div>
+      <h2 id="ringTitle" style="margin:0 0 8px; color:var(--text-bright);">Utkarsh, Study Time!</h2>
+      <p id="ringTime" style="margin:0 0 22px; font-family:'IBM Plex Mono', monospace; color:var(--accent); font-size:18px; font-weight:700;"></p>
+      <button class="alarm-btn" onclick="dismissAlarm()" style="width:100%; padding:13px;">Got It, Stop Alarm</button>
+    </div>
+  </div>
+
   <script>
-    let currentMonth = new Date().getMonth() + 1; 
-    let currentYear = new Date().getFullYear(); 
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* ========= AUTO DARK / LIGHT MODE (6 PM TO 6 AM = DARK) ========= */
+    function checkAutoTheme() {
+      const hr = new Date().getHours();
+      const isDark = (hr >= 18 || hr < 6);
+      document.documentElement.setAttribute('data-auto-theme', isDark ? 'dark' : 'light');
+      const b = document.getElementById('modeBadge');
+      if (b) b.innerText = isDark ? '🌙 Night Mode (6PM–6AM)' : '☀️ Day Mode (6AM–6PM)';
+    }
+
+    /* ========= SMOOTHER PER-SECTION TINT THEMES ========= */
+    const pageThemes = {
+      self:             { a:'#0f766e', rgb:'15,118,110', a2:'#0369a1', rgb2:'3,105,161',  bar:'#ecfdf5', c1:'#f0fdf4', c2:'#eff6ff', dbar:'#102420', dc1:'#122120', dc2:'#142030' },
+      study:            { a:'#0369a1', rgb:'3,105,161',  a2:'#4338ca', rgb2:'67,56,202',  bar:'#eff6ff', c1:'#f0f9ff', c2:'#eef2ff', dbar:'#112030', dc1:'#132033', dc2:'#191d33' },
+      alarms:           { a:'#b45309', rgb:'180,83,9',   a2:'#c2410c', rgb2:'194,65,12',  bar:'#fffbeb', c1:'#fefce8', c2:'#fff7ed', dbar:'#261d10', dc1:'#211b12', dc2:'#241a13' },
+      scratchpad:       { a:'#be185d', rgb:'190,24,93',  a2:'#7e22ce', rgb2:'126,34,206', bar:'#fdf2f8', c1:'#fdf2f8', c2:'#faf5ff', dbar:'#271423', dc1:'#211421', dc2:'#1d152a' },
+      notes:            { a:'#0f766e', rgb:'15,118,110', a2:'#0369a1', rgb2:'3,105,161',  bar:'#f0fdfa', c1:'#f0fdfa', c2:'#f0f9ff', dbar:'#102424', dc1:'#122124', dc2:'#132030' },
+      vocab:            { a:'#a16207', rgb:'161,98,7',   a2:'#0f766e', rgb2:'15,118,110', bar:'#fefce8', c1:'#fefce8', c2:'#f0fdf4', dbar:'#242010', dc1:'#201e12', dc2:'#12211d' },
+      arithmetic:       { a:'#c2410c', rgb:'194,65,12',  a2:'#be123c', rgb2:'190,18,60',  bar:'#fff7ed', c1:'#fff7ed', c2:'#fff1f2', dbar:'#261811', dc1:'#221712', dc2:'#24141a' },
+      math:             { a:'#6d28d9', rgb:'109,40,217', a2:'#0369a1', rgb2:'3,105,161',  bar:'#f5f3ff', c1:'#f5f3ff', c2:'#f0f9ff', dbar:'#1c1630', dc1:'#19152b', dc2:'#132030' },
+      english:          { a:'#be123c', rgb:'190,18,60',  a2:'#be185d', rgb2:'190,24,93',  bar:'#fff1f2', c1:'#fff1f2', c2:'#fdf2f8', dbar:'#26131a', dc1:'#22141a', dc2:'#211421' },
+      reasoning:        { a:'#0e7490', rgb:'14,116,144', a2:'#0f766e', rgb2:'15,118,110', bar:'#ecfeff', c1:'#ecfeff', c2:'#f0fdf4', dbar:'#102329', dc1:'#122026', dc2:'#12211d' },
+      science:          { a:'#15803d', rgb:'21,128,61',  a2:'#0f766e', rgb2:'15,118,110', bar:'#f0fdf4', c1:'#f0fdf4', c2:'#f0fdfa', dbar:'#112418', dc1:'#122118', dc2:'#122124' },
+      history_ancient:  { a:'#b45309', rgb:'180,83,9',   a2:'#a16207', rgb2:'161,98,7',   bar:'#fffbeb', c1:'#fffbeb', c2:'#fefce8', dbar:'#261c10', dc1:'#211a12', dc2:'#201d12' },
+      history_medieval: { a:'#7e22ce', rgb:'126,34,206', a2:'#be185d', rgb2:'190,24,93',  bar:'#faf5ff', c1:'#faf5ff', c2:'#fdf2f8', dbar:'#1f152e', dc1:'#1c1528', dc2:'#211421' },
+      history_modern:   { a:'#be123c', rgb:'190,18,60',  a2:'#c2410c', rgb2:'194,65,12',  bar:'#fff1f2', c1:'#fff1f2', c2:'#fff7ed', dbar:'#26141a', dc1:'#221419', dc2:'#221712' },
+      geography:        { a:'#0369a1', rgb:'3,105,161',  a2:'#15803d', rgb2:'21,128,61',  bar:'#f0f9ff', c1:'#f0f9ff', c2:'#f0fdf4', dbar:'#112030', dc1:'#13202e', dc2:'#122118' },
+      polity:           { a:'#4338ca', rgb:'67,56,202',  a2:'#6d28d9', rgb2:'109,40,217', bar:'#eef2ff', c1:'#eef2ff', c2:'#f5f3ff', dbar:'#161a33', dc1:'#16192c', dc2:'#19152b' },
+      economics:        { a:'#a16207', rgb:'161,98,7',   a2:'#0f766e', rgb2:'15,118,110', bar:'#fefce8', c1:'#fefce8', c2:'#f0fdf4', dbar:'#242010', dc1:'#201e12', dc2:'#12211d' },
+      static_gk:        { a:'#be185d', rgb:'190,24,93',  a2:'#c2410c', rgb2:'194,65,12',  bar:'#fdf2f8', c1:'#fdf2f8', c2:'#fff7ed', dbar:'#271423', dc1:'#211421', dc2:'#221712' },
+      computer:         { a:'#1d4ed8', rgb:'29,78,216',  a2:'#0e7490', rgb2:'14,116,144', bar:'#eff6ff', c1:'#eff6ff', c2:'#ecfeff', dbar:'#121e33', dc1:'#131e2f', dc2:'#122026' },
+      current_affairs:  { a:'#be123c', rgb:'190,18,60',  a2:'#b45309', rgb2:'180,83,9',   bar:'#fff1f2', c1:'#fff1f2', c2:'#fffbeb', dbar:'#26131a', dc1:'#221419', dc2:'#211a12' },
+      hindi:            { a:'#c2410c', rgb:'194,65,12',  a2:'#be185d', rgb2:'190,24,93',  bar:'#fff7ed', c1:'#fff7ed', c2:'#fdf2f8', dbar:'#261811', dc1:'#221712', dc2:'#211421' },
+      olevel_m1:        { a:'#0369a1', rgb:'3,105,161',  a2:'#4338ca', rgb2:'67,56,202',  bar:'#f0f9ff', c1:'#f0f9ff', c2:'#eef2ff', dbar:'#112030', dc1:'#13202e', dc2:'#16192c' },
+      olevel_m2:        { a:'#7e22ce', rgb:'126,34,206', a2:'#be185d', rgb2:'190,24,93',  bar:'#faf5ff', c1:'#faf5ff', c2:'#fdf2f8', dbar:'#1f152e', dc1:'#1c1528', dc2:'#211421' },
+      olevel_m3:        { a:'#0f766e', rgb:'15,118,110', a2:'#a16207', rgb2:'161,98,7',   bar:'#ecfdf5', c1:'#ecfdf5', c2:'#fefce8', dbar:'#102420', dc1:'#12211d', dc2:'#201e12' },
+      olevel_m4:        { a:'#0f766e', rgb:'15,118,110', a2:'#1d4ed8', rgb2:'29,78,216',  bar:'#f0fdfa', c1:'#f0fdfa', c2:'#eff6ff', dbar:'#102424', dc1:'#122124', dc2:'#131e2f' }
+    };
+
+    function applyPageTheme(viewKey) {
+      checkAutoTheme();
+      const isDark = document.documentElement.getAttribute('data-auto-theme') === 'dark';
+      const t = pageThemes[viewKey] || pageThemes.self;
+      const r = document.documentElement.style;
+      r.setProperty('--accent', t.a);
+      r.setProperty('--accent-rgb', t.rgb);
+      r.setProperty('--accent-2', t.a2);
+      r.setProperty('--accent-2-rgb', t.rgb2);
+      r.setProperty('--topbar-tint', isDark ? t.dbar : t.bar);
+      r.setProperty('--card-tint', isDark ? t.dc1 : t.c1);
+      r.setProperty('--card-tint-2', isDark ? t.dc2 : t.c2);
+    }
+
+    let currentMonth = new Date().getMonth() + 1;
+    let currentYear = new Date().getFullYear();
     let currentActiveTab = 'self';
-    let habitChartInstance = null; let studyChartInstance = null;
+    let habitChartInstance = null;
+    let studyChartInstance = null;
     let currentMathPage = 0;
 
-    /* TIMER VARIABLES */
-    let isTimerRunning = false; 
-    let startTime = 0; 
-    let elapsedTimeBefore = 0; 
-    let clockInterval = null;
-    let timerMode = 'sw'; 
-    const POMO_TOTAL_SECONDS = 3 * 60 * 60; // 3 Hours Pomodoro
+    let isTimerRunning = false, startTime = 0, elapsedTimeBefore = 0, clockInterval = null, timerMode = 'sw';
+    const POMO_TOTAL_SECONDS = 3 * 60 * 60;
+    let lastTriggeredMinute = '';
 
     const quotesList = [
       "\"Your competition is preparing while you rest. Secure your post.\"",
-      "\"Consistency beats talent every single day. Keep grinding.\"",
-      "\"The pain of discipline is nothing compared to the pain of regret.\"",
-      "\"Focus on the process, the uniform and rank will follow.\"",
-      "\"Small daily improvements over time lead to stunning results.\"",
-      "\"Don't count the days, make the days count.\""
+      "\"The pain of discipline weighs ounces. The pain of regret weighs tons.\"",
+      "\"Excuses don't build empires. Put in the hours today, Utkarsh.\"",
+      "\"Focus on the process—the uniform and the rank will follow.\"",
+      "\"One extra hour today is the difference between selected and waiting.\"",
+      "\"Work in silence until your final merit list makes the noise.\"",
+      "\"Hard times don't last, but disciplined aspirants always win.\"",
+      "\"Every solved mock question is one step closer to your dream desk.\"",
+      "\"Don't stop when you're tired. Stop when the target is done.\"",
+      "\"Consistency beats talent every single day. Keep grinding, Utkarsh.\""
     ];
 
     const syllabusData = {
-      math: ["Number System", "Simplification", "HCF & LCM", "Algebra", "Quadratic Equations", "Trigonometry", "Maximum & Minimum Value", "Height & Distance", "Geometry", "Coordinate Geometry", "Mensuration", "Statistics", "Probability"],
-      english: ["Parts of Speech", "Phrases", "Clauses", "Noun", "Subject Verb Agreement", "Pronoun", "Adjective", "Determiners", "Articles", "Verb", "Modals", "Tenses", "Conditional", "Mood", "Gerund", "Participle", "Infinitive", "Adverb", "Conjunction", "Preposition", "Phrasal Verbs", "Question Tag", "Voice", "Narration", "Parajumbles", "Cloze Test", "Reading Comprehension", "Fill In The Blanks"],
-      reasoning: ["Alphanumeric Series", "Blood Relation", "Mathematical Operations", "Word Building", "Logical Sequence Test", "Inserting the Missing", "Clock", "Paper Folding & Cutting", "Counting of Figures", "Coding Decoding", "Number Series", "Image", "Calendar", "Dice", "Alphabet Test", "Inequality", "Analogy", "Classification", "Logical Venn Diagram", "Syllogism", "Distance & Direction", "Seating Arrangement", "Puzzle", "Ranking Order", "Data Sufficiency", "Statement Based Question", "Cube & Cuboid"],
-      science: ["Cell", "Digestive System", "Circulatory System", "Respiratory System", "Brain & Nervous System", "Excretory System", "Blood", "Vitamins", "Nutrition", "Disease", "Endocrine Glands", "Skeleton System", "Reproduction", "Plant Kingdom", "Animal Kingdom", "Tissues", "Matter & Atom", "Metals & Non Metals", "Acid Base & Salt", "Carbon & Its Compound", "Periodic Table", "Chemical Reaction", "Chemistry in Every Day Life & Law of Gases", "Motion & Force", "Gravitation Work Energy", "Optics & Human Eye", "Sound", "Electricity", "Magnetic Effect & Heating Effect of Current"],
-      history: ["Ancient: Indus Valley Civilization", "Ancient: Vedic Age & Buddhism/Jainism", "Ancient: Mauryan & Gupta Empire", "Medieval: Delhi Sultanate", "Medieval: Mughal Empire & Marathas", "Modern: Revolt of 1857 & British Raj", "Modern: Indian National Movement & Gandhi Era"],
+      arithmetic: [
+        "Introduction", "Percentage", "Profit & Loss", "Discount",
+        "Simple Interest", "Compound Interest", "Installment",
+        "Ratio & Proportion", "Mixture & Alligation", "Partnership", "Average",
+        "Time & Work", "Pipe & Cistern",
+        "Time, Speed & Distance", "Train", "Boat & Stream", "DOUBT SESSION"
+      ],
+      math: [
+        "Introduction", "Number System", "Simplification", "HCF & LCM",
+        "Algebra", "Quadratic Equations",
+        "Trigonometry", "Maximum & Minimum Value", "Height & Distance",
+        "Geometry", "Coordinate Geometry", "Mensuration",
+        "Statistics", "Probability"
+      ],
+      english: [
+        "Basics of Grammar", "Parts of Speech",
+        "Noun", "Pronoun", "Adjective", "Article",
+        "Verb Basics", "Verb Advance", "Subject and Verb Agreement", "Tense",
+        "Voice", "Narration", "Adverb", "Conjunction", "Preposition", "Question Tag",
+        "Spotting Errors", "Sentence Improvement",
+        "Para Jumble", "Cloze Test", "Reading Comprehension", "Practice Set"
+      ],
+      reasoning: [
+        "Introduction", "Alphanumeric Series", "Coding Decoding", "Number Series",
+        "Word Building", "Logical Sequence Test", "Inserting the Missing",
+        "Mathematical Operations", "Blood Relation", "Distance & Direction",
+        "Ranking Order", "Seating Arrangement", "Puzzle", "Data Sufficiency",
+        "Statement Based Question", "Clock", "Calendar", "Cube & Cuboid",
+        "Paper Folding & Cutting", "Counting of Figures"
+      ],
+      science: [
+        "Introduction",
+        "Cell 01", "Cell 02", "Cell 03", "Tissues", "Classification",
+        "Digestive System", "Circulatory System", "Respiratory System",
+        "Brain & Nervous System", "Excretory System", "Glands", "Skeleton System", "Reproduction",
+        "Nutrition", "Vitamins", "Disease", "Miscellaneous Class : Biology",
+        "Matter & Atom", "Periodic Table", "Metals & Non Metals", "Acid Base & Salt",
+        "Carbon & Its Compound", "Chemical Reaction", "Chemistry in Every Day Life", "Miscellaneous Class : Chemistry",
+        "Unit & Measurement", "Motion and Force", "Gravitation Work Energy",
+        "Sound", "Optics & Human Eye", "Electricity", "Magnetic Effect & Heating Effect", "Miscellaneous Class : Physics"
+      ],
+      history_ancient: [
+        "Pre-Historic Period", "Indus Valley Civilization", "Vedic Age",
+        "Buddhism & Jainism", "Mahajanapadas & Magadha", "Mauryan Empire",
+        "Post-Mauryan Period", "Gupta Empire", "Post-Gupta & Sangam Age"
+      ],
+      history_medieval: [
+        "Early Medieval & Tripartite Struggle", "Arab & Turkish Invasions",
+        "Delhi Sultanate", "Vijayanagar & Bahmani Kingdom",
+        "Bhakti & Sufi Movements", "Mughal Empire", "Maratha Empire & Sikhism"
+      ],
+      history_modern: [
+        "Advent of Europeans", "British Expansion & Policies",
+        "Revolt of 1857", "Socio-Religious Reforms",
+        "Indian National Congress & Moderate/Extremist Phase", "Gandhian Era & Mass Movements",
+        "Revolutionary Movements", "Constitutional Development & Independence"
+      ],
+      polity: [
+        "Introduction of Indian Polity", "Formation of Constitution", "Source, Committee, Interim Government",
+        "Preamble", "Union & its Territory", "Citizenship",
+        "Fundamental Rights", "Directive Principles of State Policy", "Fundamental Duties",
+        "President", "Vice President", "Prime Minister & Council of Ministers",
+        "Parliament", "CAG & Attorney General", "State Executive", "State Legislature",
+        "Judiciary", "Panchayats", "Municipal Bodies", "Important Commissions",
+        "Emergency", "Important Constitutional Amendments"
+      ],
+      static_gk: [
+        "Neighbouring Countries of India", "Major Ramsar Site", "Major Awards",
+        "Classical Dance", "Folk Dance", "Biosphere Reserve of India",
+        "National Park of India", "Tiger Reserve", "World Heritage Sites of India",
+        "Major Festivals & Fares of India", "Major Tribes",
+        "International Organisation", "Important Days", "Census Report", "Forest Report"
+      ],
       geography: ["Physical Geography: Earth Structure & Landforms", "Climate, Atmosphere & Oceans", "Indian Geography: Rivers & Mountains", "Indian Climate, Soil & Agriculture", "Mineral Resources & Industrial Geography", "World Geography Axis & Solar System"],
-      polity: ["Making of Constitution & Preamble", "Fundamental Rights & Duties", "Directive Principles of State Policy (DPSP)", "The Union: Executive, President & PM", "Parliament: Lok Sabha & Rajya Sabha", "State Judiciary & Supreme Court / High Courts", "Constitutional & Non-Constitutional Bodies"],
       economics: ["Introduction to Micro/Macro Economics", "National Income & GDP Calculation", "Inflation, Deflation & Business Cycles", "Indian Banking System & RBI Monetary Policy", "Public Finance, Budget & Taxation", "Economic Planning, NITI Aayog & Schemes"],
-      static_gk: ["Dances of India (Classical & Folk)", "National Parks & Wildlife Sanctuaries", "Important Monuments, Temples & Heritage Sites", "First in India & World (Male/Female)", "International Organizations & Headquarters", "Famous Books & Authors", "Sports Ecosystem: Trophies, Terms & Awards"],
       computer: ["Computer Fundamentals & Generations", "Hardware: CPU, Input/Output Devices", "Computer Memory: Primary & Secondary", "Software, Operating Systems & Programming Languages", "Data Representation & Binary Arithmetic", "Computer Networks, Internet & Protocols", "Cyber Security, Malware & Antivirus Basics"],
       current_affairs: ["Monthly Core Compilations", "National & International Summits", "Government Appointments & Resignations", "Defense Exercises & Operations", "Awards, Honors & Nobel Prizes", "Economic Surveys & Rankings / Indices"],
       hindi: ["Varnamala Aur Dhwani Vichar", "Shabd Bhed (Tatsam, Tadbhav, Deshaj, Videshi)", "Sangya, Sarvanam, Visheshon, Kriya", "Sandhi Aur Samas Core Rules", "Paryayvachi Aur Vilom Shabd", "Muhavare, Lokoktiyan Aur Vakya Shuddhi"],
@@ -446,550 +863,651 @@
       olevel_m4: ["Introduction to IoT Ecosystem", "IoT Physical Devices and Endpoints", "Microcontroller & Sensors Architecture", "IoT Protocols and Communication", "Arduino / Raspberry Pi Programming", "IoT Security and Cloud Integration"]
     };
 
-    function getItemValue(key) { return localStorage.getItem(key) || null; }
-    function saveItemValue(key, value) { localStorage.setItem(key, value.toString()); }
+    const subjectDotNames = [
+      { id: 'arithmetic', name: '➗ Arithmetic' }, { id: 'math', name: '📐 Adv. Maths' },
+      { id: 'english', name: '📖 English' }, { id: 'reasoning', name: '🧠 Reasoning' },
+      { id: 'science', name: '🔬 Science' }, { id: 'history_ancient', name: '🏛️ History (Anc)' },
+      { id: 'history_medieval', name: '🏰 History (Med)' }, { id: 'history_modern', name: '🇮🇳 History (Mod)' },
+      { id: 'geography', name: '🌍 Geography' }, { id: 'polity', name: '⚖️ Polity' },
+      { id: 'economics', name: '📊 Economics' }, { id: 'static_gk', name: '💡 Static GK' },
+      { id: 'computer', name: '💻 Computer' }, { id: 'current_affairs', name: '📰 Current Affairs' }
+    ];
 
-    function isPastDate(y, m, d) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const checkDate = new Date(y, m - 1, d);
-      return checkDate < today;
+    function getItemValue(key) { try { return localStorage.getItem(key) || null; } catch (e) { return null; } }
+    function saveItemValue(key, value) { try { localStorage.setItem(key, value.toString()); } catch (e) {} }
+
+    function toggleHistoryWires() {
+      document.getElementById('historyWires').classList.toggle('open');
     }
 
-    /* 👋 DYNAMIC PERSONALIZED TIME GREETING */
-    function setupGreeting() {
-      const now = new Date();
-      const hrs = now.getHours();
-      let greet = "Good Morning";
-      if (hrs >= 12 && hrs < 17) greet = "Good Afternoon";
-      else if (hrs >= 17 && hrs < 22) greet = "Good Evening";
-      else if (hrs >= 22 || hrs < 5) greet = "Hello";
-      
-      const gEl = document.getElementById('greetingText');
-      if (gEl) gEl.innerText = `${greet}, Utkarsh!`;
+    function getStudyMinutes(y, m, d) {
+      const savedMins = getItemValue(`study_${y}_${m}_${d}_mins`);
+      if (savedMins !== null) return parseInt(savedMins, 10) || 0;
+      return (parseInt(getItemValue(`study_${y}_${m}_${d}_hours`) || '0', 10)) * 60;
     }
 
-    function updateRandomQuote() {
-      const qEl = document.getElementById('quoteText');
-      if(qEl) {
-        const randIdx = Math.floor(Math.random() * quotesList.length);
-        qEl.innerText = quotesList[randIdx];
+    function setStudyMinutes(y, m, d, mins) {
+      mins = Math.max(0, Math.min(24 * 60, mins));
+      saveItemValue(`study_${y}_${m}_${d}_mins`, mins);
+      saveItemValue(`study_${y}_${m}_${d}_hours`, Math.floor(mins / 60));
+      saveItemValue(`study_${y}_${m}_${d}`, mins > 0 ? 'true' : 'false');
+    }
+
+    function formatMins(mins) {
+      const h = Math.floor(mins / 60), m = mins % 60;
+      if (h > 0 && m > 0) return `${h}h ${m}m`;
+      if (h > 0) return `${h}h`;
+      if (m > 0) return `${m}m`;
+      return `0m`;
+    }
+
+    function initDotDatePicker() {
+      const el = document.getElementById('dotTrackerDate');
+      if (el && !el.value) el.value = new Date().toISOString().slice(0, 10);
+    }
+
+    function toggleDailyDot(dateStr, subId, dotKey) {
+      const k = `daily_dot_${dateStr}_${subId}_${dotKey}`;
+      saveItemValue(k, getItemValue(k) === 'true' ? 'false' : 'true');
+      renderDailySubjectDots();
+    }
+
+    function renderDailySubjectDots() {
+      const grid = document.getElementById('dailySubjectDotsGrid'), dateEl = document.getElementById('dotTrackerDate');
+      if (!grid || !dateEl) return;
+      const dateStr = dateEl.value || new Date().toISOString().slice(0, 10);
+      const dots = [['N', 'notes'], ['B', 'books'], ['M', 'mock'], ['R', 'rev']];
+      grid.innerHTML = subjectDotNames.map(s => `
+        <div class="dot-subject-card">
+          <div class="dot-subject-name">${s.name}</div>
+          <div class="dot-row">${dots.map(([lbl, key]) => {
+            const on = getItemValue(`daily_dot_${dateStr}_${s.id}_${key}`) === 'true';
+            return `<button class="dot-btn ${on ? 'on' : ''}" onclick="toggleDailyDot('${dateStr}','${s.id}','${key}')"><span class="dot-circle"></span>${lbl}</button>`;
+          }).join('')}</div>
+        </div>`).join('');
+    }
+
+    /* ========= FULL BACKUP INCLUDING EXACT TIMER SECONDS ========= */
+    function persistCurrentTimerSnapshot() {
+      if (isTimerRunning) {
+        const live = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
+        saveItemValue('sw_elapsed', live);
+        saveItemValue('sw_start_time', Date.now());
+        elapsedTimeBefore = live;
+        startTime = Date.now();
       }
     }
 
-    function calculateStreak() {
-      let streak = 0; let today = new Date(); today.setHours(0,0,0,0);
-      while(true) {
-        let y = today.getFullYear(); let m = today.getMonth() + 1; let d = today.getDate();
-        let med = getItemValue(`meditation_${y}_${m}_${d}`) === 'true';
-        let wrk = getItemValue(`workout_${y}_${m}_${d}`) === 'true';
-        let hours = parseInt(getItemValue(`study_${y}_${m}_${d}_hours`) || '0', 10);
-        if(med || wrk || hours > 0) { streak++; today.setDate(today.getDate() - 1); } else { break; }
+    function collectAllData() {
+      persistCurrentTimerSnapshot();
+      let dump = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        let k = localStorage.key(i);
+        if (!k.startsWith('Chart')) dump[k] = localStorage.getItem(k);
       }
-      const sEl = document.getElementById('streakText');
-      if(sEl) sEl.innerText = `🔥 Study Streak: ${streak} Days`;
+      return dump;
     }
 
-    /* ⏱️ STOPWATCH & POMODORO LOGIC */
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify(collectAllData(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `utkarsh-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function uploadBackupFile(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const decoded = JSON.parse(e.target.result);
+          for (let k in decoded) localStorage.setItem(k, decoded[k]);
+          alert("🎉 Data + Exact Timer Restored, Utkarsh!");
+          reloadCalendars(); loadScratchpadData(); loadNotesData(); loadVocabData(); loadAlarms(); initStopwatch(); renderDailySubjectDots();
+        } catch (err) { alert("Invalid backup JSON file."); }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportDataString() {
+      let encoded = btoa(encodeURIComponent(JSON.stringify(collectAllData())));
+      document.getElementById('syncTokenField').value = encoded;
+      if (navigator.clipboard) navigator.clipboard.writeText(encoded).catch(() => {});
+      alert("✅ Backup Code Copied, Utkarsh! (Exact Timer included)");
+    }
+
+    function importDataString() {
+      let val = document.getElementById('syncTokenField').value.trim(); if (!val) return;
+      try {
+        let decoded = JSON.parse(decodeURIComponent(atob(val)));
+        for (let k in decoded) localStorage.setItem(k, decoded[k]);
+        alert("🎉 Data + Exact Timer Synced, Utkarsh!");
+        reloadCalendars(); loadScratchpadData(); loadNotesData(); loadVocabData(); loadAlarms(); initStopwatch(); renderDailySubjectDots();
+      } catch (e) { alert("Invalid Code String!"); }
+    }
+
+    /* ========= STUDY ALARMS ========= */
+    function getAlarms() { return JSON.parse(getItemValue('user_study_alarms') || '[]'); }
+    function saveAlarms(list) { saveItemValue('user_study_alarms', JSON.stringify(list)); }
+
+    function addStudyAlarm() {
+      const time = document.getElementById('alarmTime').value;
+      const label = document.getElementById('alarmLabel').value.trim() || 'Study Session';
+      const repeat = document.getElementById('alarmRepeat').value;
+      if (!time) { alert("Please choose an alarm time!"); return; }
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+      const list = getAlarms();
+      list.push({ id: Date.now(), time, label, repeat, enabled: true });
+      list.sort((a, b) => a.time.localeCompare(b.time));
+      saveAlarms(list);
+      document.getElementById('alarmLabel').value = '';
+      loadAlarms();
+    }
+
+    function downloadAlarmICS(id) {
+      const a = getAlarms().find(x => x.id === id); if (!a) return;
+      const [hh, mm] = a.time.split(':');
+      const now = new Date(), pad = n => String(n).padStart(2, '0');
+      const startDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}T${hh}${mm}00`;
+      const endDate = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}T${pad((parseInt(hh, 10) + 1) % 24)}${mm}00`;
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Utkarsh Sanctuary//Study Alarm//EN',
+        'BEGIN:VEVENT', `UID:${a.id}@utkarsh-sanctuary`, `DTSTAMP:${startDate}Z`,
+        `DTSTART:${startDate}`, `DTEND:${endDate}`, a.repeat === 'daily' ? 'RRULE:FREQ=DAILY' : '',
+        `SUMMARY:${a.label}`, 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${a.label}`, 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].filter(Boolean).join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = `study-alarm-${hh}-${mm}.ics`;
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    }
+
+    function toggleAlarm(id) { saveAlarms(getAlarms().map(a => a.id === id ? { ...a, enabled: !a.enabled } : a)); loadAlarms(); }
+    function deleteAlarm(id) { saveAlarms(getAlarms().filter(a => a.id !== id)); loadAlarms(); }
+    function loadAlarms() {
+      const container = document.getElementById('alarmListContainer'), list = getAlarms();
+      if (!list.length) { container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px;">No study alarms set yet. Add one above!</div>`; return; }
+      container.innerHTML = list.map(a => `
+        <div class="alarm-card" style="opacity:${a.enabled ? '1' : '0.45'}">
+          <div><div class="alarm-time">${escapeHtml(a.time)}</div><div class="alarm-label">${escapeHtml(a.label)}</div><div class="alarm-meta">${a.repeat === 'daily' ? 'Repeats Daily' : 'One-Time Alarm'}</div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button onclick="downloadAlarmICS(${a.id})" style="background:var(--topbar-tint);color:var(--accent);border:1px solid rgba(var(--accent-rgb),0.3);padding:6px 11px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;">📲 Phone (.ics)</button>
+            <button onclick="toggleAlarm(${a.id})" style="background:var(--bg-main);color:var(--text-bright);border:1px solid var(--border);padding:6px 11px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;">${a.enabled ? 'ON' : 'OFF'}</button>
+            <button onclick="deleteAlarm(${a.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;">✕</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function playCalmChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.25 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.8);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.25); osc.stop(ctx.currentTime + i * 0.25 + 0.85);
+        });
+      } catch (e) {}
+    }
+
+    function checkAlarms(now) {
+      const curTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (curTime === lastTriggeredMinute) return;
+      const list = getAlarms(); let changed = false;
+      list.forEach(a => {
+        if (a.enabled && a.time === curTime) {
+          lastTriggeredMinute = curTime; playCalmChime();
+          document.getElementById('ringTitle').innerText = `Utkarsh — ${a.label}`;
+          document.getElementById('ringTime').innerText = curTime;
+          document.getElementById('alarmModal').style.display = 'flex';
+          if ("Notification" in window && Notification.permission === "granted") new Notification("Study Alarm • Utkarsh", { body: `${a.label} (${curTime})` });
+          if (a.repeat === 'once') { a.enabled = false; changed = true; }
+        }
+      });
+      if (changed) { saveAlarms(list); loadAlarms(); }
+    }
+    function dismissAlarm() { document.getElementById('alarmModal').style.display = 'none'; }
+
+    /* ========= TIMER ========= */
     function initStopwatch() {
-      timerMode = localStorage.getItem('tm_mode') || 'sw';
+      timerMode = getItemValue('tm_mode') || 'sw';
       document.querySelectorAll('.mode-lbl').forEach(l => l.classList.remove('active'));
       const activeLbl = document.getElementById(`mode-${timerMode}`);
-      if(activeLbl) activeLbl.classList.add('active');
-      
-      isTimerRunning = localStorage.getItem('sw_running') === 'true';
-      elapsedTimeBefore = parseInt(localStorage.getItem('sw_elapsed') || '0', 10);
-      startTime = parseInt(localStorage.getItem('sw_start_time') || '0', 10);
-      
+      if (activeLbl) activeLbl.classList.add('active');
+      isTimerRunning = getItemValue('sw_running') === 'true';
+      elapsedTimeBefore = parseInt(getItemValue('sw_elapsed') || '0', 10);
+      startTime = parseInt(getItemValue('sw_start_time') || '0', 10);
       const btn = document.getElementById("startStopBtn");
-      if (isTimerRunning && startTime > 0) {
-        if(btn) { btn.innerText = "Pause"; btn.style.background = "#475569"; }
-        startClockInterval();
-      } else {
-        updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : (POMO_TOTAL_SECONDS - elapsedTimeBefore));
-      }
+      if (isTimerRunning && startTime > 0) { if (btn) btn.innerText = "Pause"; startClockInterval(); }
+      else updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
     }
 
     function switchTimerMode(mode) {
-      if(isTimerRunning) { alert("Please Pause the timer first!"); return; }
-      timerMode = mode; localStorage.setItem('tm_mode', mode);
+      if (isTimerRunning) { alert("Please Pause the timer first!"); return; }
+      timerMode = mode; saveItemValue('tm_mode', mode);
       document.querySelectorAll('.mode-lbl').forEach(l => l.classList.remove('active'));
-      const modeEl = document.getElementById(`mode-${mode}`);
-      if(modeEl) modeEl.classList.add('active');
-      elapsedTimeBefore = 0; startTime = 0; localStorage.setItem('sw_elapsed', '0');
+      document.getElementById(`mode-${mode}`).classList.add('active');
+      elapsedTimeBefore = 0; startTime = 0; saveItemValue('sw_elapsed', '0');
       updateTimerDisplay(mode === 'sw' ? 0 : POMO_TOTAL_SECONDS);
     }
 
     function toggleTimer() {
       const btn = document.getElementById("startStopBtn");
       if (isTimerRunning) {
-        let currentElapsed = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
-        isTimerRunning = false; elapsedTimeBefore = currentElapsed;
-        localStorage.setItem('sw_running', 'false'); localStorage.setItem('sw_elapsed', elapsedTimeBefore.toString());
-        clearInterval(clockInterval); 
-        if(btn) { btn.innerText = "Start"; btn.style.background = "linear-gradient(135deg, #059669, #0284c7)"; }
-        updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : (POMO_TOTAL_SECONDS - elapsedTimeBefore));
+        elapsedTimeBefore += Math.floor((Date.now() - startTime) / 1000);
+        isTimerRunning = false;
+        saveItemValue('sw_running', 'false'); saveItemValue('sw_elapsed', elapsedTimeBefore);
+        clearInterval(clockInterval); btn.innerText = "Start";
+        updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
       } else {
         isTimerRunning = true; startTime = Date.now();
-        localStorage.setItem('sw_running', 'true'); localStorage.setItem('sw_start_time', startTime.toString()); localStorage.setItem('sw_elapsed', elapsedTimeBefore.toString());
-        if(btn) { btn.innerText = "Pause"; btn.style.background = "#475569"; }
-        startClockInterval();
+        saveItemValue('sw_running', 'true'); saveItemValue('sw_start_time', startTime); saveItemValue('sw_elapsed', elapsedTimeBefore);
+        btn.innerText = "Pause"; startClockInterval();
       }
     }
 
     function resetTimer() {
-      isTimerRunning = false; clearInterval(clockInterval); elapsedTimeBefore = 0; startTime = 0;
-      localStorage.setItem('sw_running', 'false'); localStorage.setItem('sw_elapsed', '0'); localStorage.setItem('sw_start_time', '0');
-      const btn = document.getElementById("startStopBtn");
-      if(btn) { btn.innerText = "Start"; btn.style.background = "linear-gradient(135deg, #059669, #0284c7)"; }
+      isTimerRunning = false; clearInterval(clockInterval);
+      elapsedTimeBefore = 0; startTime = 0;
+      saveItemValue('sw_running', 'false'); saveItemValue('sw_elapsed', '0'); saveItemValue('sw_start_time', '0');
+      document.getElementById("startStopBtn").innerText = "Start";
       updateTimerDisplay(timerMode === 'sw' ? 0 : POMO_TOTAL_SECONDS);
+    }
+
+    function syncTimerToToday() {
+      let totalSecs = elapsedTimeBefore + (isTimerRunning ? Math.floor((Date.now() - startTime) / 1000) : 0);
+      let minsToAdd = Math.floor(totalSecs / 60);
+      if (minsToAdd < 1) { alert("Timer kam se kam 1 minute chalna chahiye sync karne ke liye!"); return; }
+      const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+      const cur = getStudyMinutes(y, m, d);
+      setStudyMinutes(y, m, d, cur + minsToAdd);
+      alert(`✅ Added ${formatMins(minsToAdd)} to today's Study Architecture! Total today: ${formatMins(cur + minsToAdd)}`);
+      reloadCalendars();
     }
 
     function startClockInterval() {
       clearInterval(clockInterval);
       clockInterval = setInterval(() => {
         let liveElapsed = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
+        saveItemValue('sw_elapsed', liveElapsed);
+        saveItemValue('sw_start_time', Date.now());
+        elapsedTimeBefore = liveElapsed;
+        startTime = Date.now();
         if (timerMode === 'pomo') {
           let remaining = POMO_TOTAL_SECONDS - liveElapsed;
-          if (remaining <= 0) { clearInterval(clockInterval); resetTimer(); alert("🏆 3-Hour Pomodoro Completed, Utkarsh!"); return; }
+          if (remaining <= 0) { clearInterval(clockInterval); resetTimer(); playCalmChime(); alert("🏆 3-Hour Pomodoro Completed, Utkarsh!"); return; }
           updateTimerDisplay(remaining);
-        } else {
-          updateTimerDisplay(liveElapsed);
-        }
-      }, 500);
+        } else updateTimerDisplay(liveElapsed);
+      }, 1000);
     }
 
     function updateTimerDisplay(totalSecs) {
       const hrs = String(Math.floor(totalSecs / 3600)).padStart(2, '0');
       const mins = String(Math.floor((totalSecs % 3600) / 60)).padStart(2, '0');
       const secs = String(totalSecs % 60).padStart(2, '0');
-      const displayEl = document.getElementById("stopwatchDisplay");
-      if(displayEl) displayEl.innerText = `${hrs}:${mins}:${secs}`;
+      document.getElementById("stopwatchDisplay").innerText = `${hrs}:${mins}:${secs}`;
     }
 
-    function exportDataString() {
-      let dump = {};
-      for(let i=0; i<localStorage.length; i++) { let k = localStorage.key(i); if(!k.startsWith('Chart')) dump[k] = localStorage.getItem(k); }
-      let encoded = btoa(encodeURIComponent(JSON.stringify(dump)));
-      document.getElementById('syncTokenField').value = encoded; navigator.clipboard.writeText(encoded);
-      alert("✅ Complete Data Backup Code Copied!");
+    function isPastDate(y, m, d) { const t = new Date(); t.setHours(0, 0, 0, 0); return new Date(y, m - 1, d) < t; }
+    function setupGreeting() {
+      const hrs = new Date().getHours();
+      let msg = "Good Morning, Utkarsh! Time to conquer.";
+      if (hrs >= 12 && hrs < 17) msg = "Good Afternoon, Utkarsh! Keep pushing.";
+      else if (hrs >= 17 && hrs < 22) msg = "Good Evening, Utkarsh! Finish strong.";
+      else if (hrs >= 22 || hrs < 5) msg = "Late Night Grind, Utkarsh! Stay sharp.";
+      document.getElementById('greetingText').innerText = msg;
+    }
+    function updateRandomQuote() { document.getElementById('quoteText').innerText = quotesList[Math.floor(Math.random() * quotesList.length)]; }
+    function calculateStreak() {
+      let streak = 0, today = new Date(); today.setHours(0, 0, 0, 0);
+      while (true) {
+        let y = today.getFullYear(), m = today.getMonth() + 1, d = today.getDate();
+        if (getItemValue(`meditation_${y}_${m}_${d}`) === 'true' || getItemValue(`workout_${y}_${m}_${d}`) === 'true' || getStudyMinutes(y, m, d) > 0) { streak++; today.setDate(today.getDate() - 1); } else break;
+      }
+      document.getElementById('streakText').innerText = `🔥 Streak: ${streak} Days`;
     }
 
-    function importDataString() {
-      let val = document.getElementById('syncTokenField').value.trim(); if(!val) return;
-      try {
-        let decoded = JSON.parse(decodeURIComponent(atob(val))); for(let k in decoded) { localStorage.setItem(k, decoded[k]); }
-        alert("🎉 Data Restored Successfully!"); reloadCalendars(); loadScratchpadData(); loadNotesData(); loadVocabData(); initStopwatch(); switchView('self');
-      } catch(e) { alert("Invalid Code String!"); }
-    }
-
-    /* 📋 SCRATCHPAD HANDLERS */
     function saveScratchText(key) { saveItemValue(`scr_txt_${key}`, document.getElementById(`input-${key}`).value); }
-    function toggleScratchRow(key) {
-      let isChecked = document.getElementById(`chk-${key}`).checked; 
-      saveItemValue(`scr_sts_${key}`, isChecked);
-      document.getElementById(`item-${key}`).classList.toggle('done', isChecked);
-    }
+    function toggleScratchRow(key) { let c = document.getElementById(`chk-${key}`).checked; saveItemValue(`scr_sts_${key}`, c); document.getElementById(`item-${key}`).classList.toggle('done', c); }
     function loadScratchpadData() {
-      for(let i=1; i<=8; i++) {
+      for (let i = 1; i <= 8; i++) {
         let k = `task${i}`;
-        if(document.getElementById(`input-${k}`)) document.getElementById(`input-${k}`).value = getItemValue(`scr_txt_${k}`) || '';
-        let chk = document.getElementById(`chk-${k}`);
-        if(chk) { 
-          let s = getItemValue(`scr_sts_${k}`) === 'true'; 
-          chk.checked = s; 
-          document.getElementById(`item-${k}`).classList.toggle('done', s); 
-        }
+        document.getElementById(`input-${k}`).value = getItemValue(`scr_txt_${k}`) || '';
+        let s = getItemValue(`scr_sts_${k}`) === 'true';
+        document.getElementById(`chk-${k}`).checked = s;
+        document.getElementById(`item-${k}`).classList.toggle('done', s);
       }
     }
-
-    /* 📝 NOTES HANDLERS */
     function saveNotesData() { saveItemValue('user_quick_notes', document.getElementById('quickNotesPad').value); }
-    function loadNotesData() { const el = document.getElementById('quickNotesPad'); if(el) el.value = getItemValue('user_quick_notes') || ''; }
+    function loadNotesData() { document.getElementById('quickNotesPad').value = getItemValue('user_quick_notes') || ''; }
 
-    /* 📖 VOCAB HANDLERS */
+    /* ========= UPGRADED VOCAB WALLET (ROOT, SYN, ANT, HOMONYM, IDIOM, EXAMPLE + POPUP) ========= */
+    function getVocabList() {
+      try { return JSON.parse(getItemValue('user_vocab_vault') || '[]'); } catch (e) { return []; }
+    }
+
     function addNewVocab() {
-      const w = document.getElementById('vWord').value.trim();
-      const m = document.getElementById('vMeaning').value.trim();
-      const s = document.getElementById('vSentence').value.trim();
-      if(!w || !m) { alert("Please write Word and Meaning!"); return; }
-      
-      const vList = JSON.parse(getItemValue('user_vocab_vault') || '[]');
-      vList.unshift({ id: Date.now(), word: w, meaning: m, sentence: s });
+      const root = document.getElementById('vRoot').value.trim();
+      const word = document.getElementById('vWord').value.trim();
+      const meaning = document.getElementById('vMeaning').value.trim();
+      const synonyms = document.getElementById('vSynonyms').value.trim();
+      const antonyms = document.getElementById('vAntonyms').value.trim();
+      const homonyms = document.getElementById('vHomonyms').value.trim();
+      const idioms = document.getElementById('vIdioms').value.trim();
+      const sentence = document.getElementById('vSentence').value.trim();
+
+      if (!word || !meaning) { alert("Kam se kam Word aur Meaning zaroor likhein!"); return; }
+
+      const vList = getVocabList();
+      vList.unshift({ id: Date.now(), root, word, meaning, synonyms, antonyms, homonyms, idioms, sentence });
       saveItemValue('user_vocab_vault', JSON.stringify(vList));
-      document.getElementById('vWord').value = ''; document.getElementById('vMeaning').value = ''; document.getElementById('vSentence').value = '';
+
+      ['vRoot', 'vWord', 'vMeaning', 'vSynonyms', 'vAntonyms', 'vHomonyms', 'vIdioms', 'vSentence'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
       loadVocabData();
     }
 
-    function deleteVocab(id) {
-      let vList = JSON.parse(getItemValue('user_vocab_vault') || '[]');
-      vList = vList.filter(v => v.id !== id);
-      saveItemValue('user_vocab_vault', JSON.stringify(vList));
+    function deleteVocab(id, e) {
+      if (e) e.stopPropagation();
+      saveItemValue('user_vocab_vault', JSON.stringify(getVocabList().filter(v => v.id !== id)));
       loadVocabData();
+    }
+
+    function openVocabModal(id) {
+      const item = getVocabList().find(v => v.id === id);
+      if (!item) return;
+      const rootBadge = document.getElementById('vpopRoot');
+      if (item.root) {
+        rootBadge.innerText = `ROOT: ${item.root}`;
+        rootBadge.style.display = 'inline-block';
+      } else {
+        rootBadge.style.display = 'none';
+      }
+      document.getElementById('vpopWord').innerText = item.word || '';
+
+      const sections = [
+        { label: 'Meaning', val: item.meaning, alt: false },
+        { label: 'Synonyms', val: item.synonyms, alt: true },
+        { label: 'Antonyms', val: item.antonyms, alt: false },
+        { label: 'Homonyms', val: item.homonyms, alt: true },
+        { label: 'Idioms & Phrases', val: item.idioms, alt: false },
+        { label: 'Daily Use Example', val: item.sentence, alt: true }
+      ].filter(s => s.val && s.val.trim() !== '');
+
+      document.getElementById('vpopBody').innerHTML = sections.map(s => `
+        <div class="vpop-section ${s.alt ? 'alt' : ''}">
+          <div class="vpop-label">${s.label}</div>
+          <div class="vpop-val">${escapeHtml(s.val)}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('vocabModal').style.display = 'flex';
+    }
+
+    function closeVocabModal() {
+      document.getElementById('vocabModal').style.display = 'none';
     }
 
     function loadVocabData() {
-      const container = document.getElementById('vocabListContainer'); if(!container) return;
-      container.innerHTML = '';
-      const vList = JSON.parse(getItemValue('user_vocab_vault') || '[]');
-      if(vList.length === 0) { container.innerHTML = `<div style="text-align:center; color:#64748b; padding:20px;">No vocab words saved yet. Add your first word above!</div>`; return; }
-      
-      vList.forEach(item => {
-        container.innerHTML += `
-          <div class="vocab-card">
-            <div>
-              <div class="vocab-word">${item.word}</div>
-              <div class="vocab-meaning">${item.meaning}</div>
-              ${item.sentence ? `<div class="vocab-sentence">"${item.sentence}"</div>` : ''}
-            </div>
-            <button onclick="deleteVocab(${item.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-weight:bold;">❌</button>
-          </div>`;
-      });
+      const c = document.getElementById('vocabListContainer');
+      const vList = getVocabList();
+      if (!vList.length) {
+        c.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:26px;">No words saved yet. Add your first root word above!</div>`;
+        return;
+      }
+      c.innerHTML = vList.map(i => `
+        <div class="vocab-card" onclick="openVocabModal(${i.id})">
+          <div>
+            ${i.root ? `<span class="vocab-root-badge">${escapeHtml(i.root)}</span>` : ''}
+            <div class="vocab-word">${escapeHtml(i.word)}</div>
+            <div class="vocab-meaning">${escapeHtml(i.meaning)}</div>
+            <div class="vocab-tap-hint">Tap to view full summary →</div>
+          </div>
+          <button onclick="deleteVocab(${i.id}, event)" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;padding:2px 4px;" title="Delete word">✕</button>
+        </div>
+      `).join('');
     }
 
-    /* 📖 MATH FORMULA BOOKLET GENERATOR */
-    function navMathBook(dir) {
-      currentMathPage += dir;
-      if(currentMathPage < 0) currentMathPage = 4;
-      if(currentMathPage > 4) currentMathPage = 0;
-      setMathBookPage(currentMathPage);
-    }
-
+    function navMathBook(dir) { currentMathPage = (currentMathPage + dir + 5) % 5; setMathBookPage(currentMathPage); }
     function setMathBookPage(p) {
       currentMathPage = p;
-      document.querySelectorAll('.book-tab-btn').forEach((b, i) => {
-        b.classList.toggle('active', i === p);
-      });
+      document.querySelectorAll('.book-tab-btn').forEach((b, i) => b.classList.toggle('active', i === p));
       const container = document.getElementById('mathBookContent');
-      if(!container) return;
-
-      if(p === 0) {
-        // Page 1: 1-100 Tables
-        let html = '<div style="margin-bottom:12px; display:flex; gap:10px; align-items:center;"><span style="color:#cbd5e1; font-weight:bold; font-size:12px;">Select Multiplication Table:</span><select id="tblSelect" style="background:#182338; color:white; border:1px solid #475569; border-radius:6px; font-size:12px; padding:4px 10px; outline:none;" onchange="renderSpecificTable(this.value)">';
-        for(let t=1; t<=100; t++) html += `<option value="${t}">Table of ${t}</option>`;
-        html += '</select></div><div id="tableOutput"></div>';
-        container.innerHTML = html;
-        renderSpecificTable(1);
-      } else if(p === 1) {
-        // Page 2: 1-100 Squares
-        let html = '<div class="book-grid">';
-        for(let i=1; i<=100; i++) {
-          html += `<div class="book-cell"><span>${i}²</span><span>${i*i}</span></div>`;
-        }
-        html += '</div>';
-        container.innerHTML = html;
-      } else if(p === 2) {
-        // Page 3: 1-100 Cubes
-        let html = '<div class="book-grid">';
-        for(let i=1; i<=100; i++) {
-          html += `<div class="book-cell"><span>${i}³</span><span>${i*i*i}</span></div>`;
-        }
-        html += '</div>';
-        container.innerHTML = html;
-      } else if(p === 3) {
-        // Page 4: Powers & Factorials
-        let html = '<div style="color:var(--secondary-bright); font-weight:800; margin-bottom:8px;">⚡ Important Exponential Powers</div><div class="book-grid" style="margin-bottom:15px;">';
-        for(let i=1; i<=10; i++) html += `<div class="book-cell"><span>2^${i}</span><span>${Math.pow(2,i)}</span></div>`;
-        for(let i=1; i<=6; i++) html += `<div class="book-cell"><span>3^${i}</span><span>${Math.pow(3,i)}</span></div>`;
-        for(let i=1; i<=5; i++) html += `<div class="book-cell"><span>5^${i}</span><span>${Math.pow(5,i)}</span></div>`;
-        for(let i=1; i<=4; i++) html += `<div class="book-cell"><span>6^${i}</span><span>${Math.pow(6,i)}</span></div>`;
-        for(let i=1; i<=4; i++) html += `<div class="book-cell"><span>7^${i}</span><span>${Math.pow(7,i)}</span></div>`;
-        html += '</div>';
-
-        html += '<div style="color:var(--secondary-bright); font-weight:800; margin-bottom:8px;">🔥 1 to 100 Exact Factorials (n!)</div><div class="book-grid">';
+      if (p === 0) {
+        let html = '<div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;"><span style="font-size:13px;font-weight:700;">Table:</span><select style="background:var(--bg-main);color:var(--text-bright);border:1px solid var(--border);border-radius:8px;padding:5px 10px;" onchange="renderSpecificTable(this.value)">';
+        for (let t = 1; t <= 100; t++) html += `<option value="${t}">Table of ${t}</option>`;
+        container.innerHTML = html + '</select></div><div id="tableOutput"></div>'; renderSpecificTable(1);
+      } else if (p === 1) container.innerHTML = '<div class="book-grid">' + Array.from({ length: 100 }, (_, i) => `<div class="book-cell"><span>${i + 1}²</span><span>${(i + 1) ** 2}</span></div>`).join('') + '</div>';
+      else if (p === 2) container.innerHTML = '<div class="book-grid">' + Array.from({ length: 100 }, (_, i) => `<div class="book-cell"><span>${i + 1}³</span><span>${(i + 1) ** 3}</span></div>`).join('') + '</div>';
+      else if (p === 3) {
+        let html = '<div style="color:var(--accent);font-weight:700;margin-bottom:6px;">Exponential Powers</div><div class="book-grid" style="margin-bottom:12px;">';
+        [2, 3, 5, 6, 7].forEach((b, idx) => { for (let i = 1; i <= [10, 6, 5, 4, 4][idx]; i++) html += `<div class="book-cell"><span>${b}^${i}</span><span>${Math.pow(b, i)}</span></div>`; });
+        html += '</div><div style="color:var(--accent);font-weight:700;margin-bottom:6px;">1 to 100 Factorials</div><div class="book-grid">';
         let fact = 1n;
-        for(let i=1; i<=100; i++) {
-          fact *= BigInt(i);
-          let str = fact.toString();
-          let displayVal = str.length > 9 ? (str.substring(0, 5) + '..e' + (str.length - 1)) : str;
-          html += `<div class="book-cell" title="${i}! = ${str}"><span>${i}!</span><span>${displayVal}</span></div>`;
-        }
-        html += '</div>';
-        container.innerHTML = html;
-      } else if(p === 4) {
-        // Page 5: Fractions to % and Decimals
-        const fractions = [
-          {f:"1/1", p:"100%", d:"1.00"}, {f:"1/2", p:"50%", d:"0.50"}, {f:"1/3", p:"33.33%", d:"0.333"},
-          {f:"1/4", p:"25%", d:"0.25"}, {f:"1/5", p:"20%", d:"0.20"}, {f:"1/6", p:"16.66%", d:"0.166"},
-          {f:"1/7", p:"14.28%", d:"0.142"}, {f:"1/8", p:"12.50%", d:"0.125"}, {f:"1/9", p:"11.11%", d:"0.111"},
-          {f:"1/10", p:"10%", d:"0.10"}, {f:"1/11", p:"9.09%", d:"0.0909"}, {f:"1/12", p:"8.33%", d:"0.0833"},
-          {f:"1/13", p:"7.69%", d:"0.0769"}, {f:"1/14", p:"7.14%", d:"0.0714"}, {f:"1/15", p:"6.66%", d:"0.0666"},
-          {f:"1/16", p:"6.25%", d:"0.0625"}, {f:"1/17", p:"5.88%", d:"0.0588"}, {f:"1/18", p:"5.55%", d:"0.0555"},
-          {f:"1/19", p:"5.26%", d:"0.0526"}, {f:"1/20", p:"5%", d:"0.05"}, {f:"1/24", p:"4.16%", d:"0.0416"},
-          {f:"1/25", p:"4%", d:"0.04"}, {f:"1/30", p:"3.33%", d:"0.0333"}, {f:"3/8", p:"37.5%", d:"0.375"},
-          {f:"5/8", p:"62.5%", d:"0.625"}, {f:"7/8", p:"87.5%", d:"0.875"}, {f:"2/3", p:"66.66%", d:"0.666"},
-          {f:"4/7", p:"57.14%", d:"0.571"}, {f:"5/6", p:"83.33%", d:"0.833"}, {f:"3/4", p:"75%", d:"0.75"}
-        ];
-        let html = '<div style="margin-bottom:8px; color:#94a3b8; font-size:11px; font-weight:700;">Fraction ➔ Percentage ➔ Decimal Value</div>';
-        fractions.forEach(item => {
-          html += `<div class="book-table-row"><span><strong>${item.f}</strong></span><span style="color:var(--primary-bright); font-weight:700;">${item.p}</span><span style="color:var(--secondary-bright); font-weight:600;">${item.d}</span></div>`;
-        });
-        container.innerHTML = html;
+        for (let i = 1; i <= 100; i++) { fact *= BigInt(i); let s = fact.toString(); html += `<div class="book-cell" title="${i}! = ${s}"><span>${i}!</span><span>${s.length > 9 ? s.slice(0, 5) + '..e' + (s.length - 1) : s}</span></div>`; }
+        container.innerHTML = html + '</div>';
+      } else {
+        const fr = [["1/1","100%","1.00"],["1/2","50%","0.50"],["1/3","33.33%","0.333"],["1/4","25%","0.25"],["1/5","20%","0.20"],["1/6","16.66%","0.166"],["1/7","14.28%","0.142"],["1/8","12.5%","0.125"],["1/9","11.11%","0.111"],["1/10","10%","0.10"],["1/11","9.09%","0.0909"],["1/12","8.33%","0.0833"],["1/13","7.69%","0.0769"],["1/14","7.14%","0.0714"],["1/15","6.66%","0.0666"],["1/16","6.25%","0.0625"],["1/20","5%","0.05"],["1/25","4%","0.04"],["3/8","37.5%","0.375"],["5/8","62.5%","0.625"],["7/8","87.5%","0.875"]];
+        container.innerHTML = fr.map(x => `<div class="book-table-row"><span>${x[0]}</span><span style="color:var(--accent)">${x[1]}</span><span style="color:var(--accent-2)">${x[2]}</span></div>`).join('');
       }
     }
-
     function renderSpecificTable(num) {
-      const out = document.getElementById('tableOutput');
-      if(!out) return;
       num = parseInt(num, 10);
-      let html = '<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">';
-      for(let i=1; i<=10; i++) {
-        html += `<div class="book-cell"><span>${num} × ${i}</span><span>${num*i}</span></div>`;
-      }
-      html += '</div>';
-      out.innerHTML = html;
+      document.getElementById('tableOutput').innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">' + Array.from({ length: 10 }, (_, i) => `<div class="book-cell"><span>${num} × ${i + 1}</span><span>${num * (i + 1)}</span></div>`).join('') + '</div>';
     }
 
-    function startDigitalClock() { setInterval(() => { const now = new Date(); let h = now.getHours(); const m = String(now.getMinutes()).padStart(2, '0'); const s = String(now.getSeconds()).padStart(2, '0'); const ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; document.getElementById('liveClock').innerText = `${String(h).padStart(2,'0')}:${m}:${s} ${ampm}`; }, 1000); }
+    function startDigitalClock() {
+      const tick = () => {
+        const now = new Date(); let h = now.getHours();
+        document.getElementById('liveClock').innerText = `${String(h % 12 || 12).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+        checkAlarms(now);
+        if (now.getSeconds() === 0) { applyPageTheme(currentActiveTab); setupGreeting(); }
+      };
+      tick(); setInterval(tick, 1000);
+    }
 
     function switchView(viewKey) {
       currentActiveTab = viewKey;
-      updateRandomQuote();
-      setupGreeting();
-      
-      document.querySelectorAll('.task').forEach(t => t.classList.remove('active'));
-      if(document.getElementById(`tab-${viewKey}`)) document.getElementById(`tab-${viewKey}`).classList.add('active');
-      
-      const isSystemTab = ['self', 'study', 'scratchpad', 'notes', 'vocab'].includes(viewKey);
-      document.getElementById('view-self').style.display = (viewKey === 'self') ? 'flex' : 'none';
-      document.getElementById('view-study').style.display = (viewKey === 'study') ? 'flex' : 'none';
-      document.getElementById('view-scratchpad').style.display = (viewKey === 'scratchpad') ? 'flex' : 'none';
-      document.getElementById('view-notes').style.display = (viewKey === 'notes') ? 'flex' : 'none';
-      document.getElementById('view-vocab').style.display = (viewKey === 'vocab') ? 'flex' : 'none';
-      document.getElementById('view-syllabus').style.display = (!isSystemTab) ? 'grid' : 'none';
+      applyPageTheme(viewKey);
+      updateRandomQuote(); setupGreeting();
+      document.querySelectorAll('.task, .wire-item').forEach(t => t.classList.remove('active'));
+      if (document.getElementById(`tab-${viewKey}`)) document.getElementById(`tab-${viewKey}`).classList.add('active');
+      if (viewKey.startsWith('history_')) document.getElementById('historyWires').classList.add('open');
+
+      const systemTabs = ['self', 'study', 'alarms', 'scratchpad', 'notes', 'vocab'];
+      systemTabs.forEach(t => document.getElementById(`view-${t}`).style.display = viewKey === t ? 'flex' : 'none');
+      document.getElementById('view-syllabus').style.display = !systemTabs.includes(viewKey) ? 'grid' : 'none';
       document.getElementById('calControls').style.display = ['self', 'study'].includes(viewKey) ? 'flex' : 'none';
-      
-      if(isSystemTab) { 
-        if(viewKey === 'notes') loadNotesData();
-        if(viewKey === 'vocab') loadVocabData();
-        if(['self', 'study'].includes(viewKey)) triggerChartUpdate(); 
-      } else { 
-        renderSyllabusSheet(viewKey); 
-      }
+
+      if (viewKey === 'notes') loadNotesData();
+      else if (viewKey === 'vocab') loadVocabData();
+      else if (viewKey === 'alarms') loadAlarms();
+      else if (viewKey === 'study') { initDotDatePicker(); renderDailySubjectDots(); triggerChartUpdate(); }
+      else if (viewKey === 'self') triggerChartUpdate();
+      else renderSyllabusSheet(viewKey);
     }
 
     function generateCalendar(cardId, progressId, statsId, keyPrefix, isStudy = false) {
-      const calendar = document.getElementById(cardId); if (!calendar) return; calendar.innerHTML = '';
+      const calendar = document.getElementById(cardId); calendar.innerHTML = '';
       const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
-      ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(wd => { const hl = document.createElement('div'); hl.className = 'weekday-header'; hl.innerText = wd; calendar.appendChild(hl); });
-      const offset = new Date(currentYear, currentMonth - 1, 1).getDay();
-      for (let p = 0; p < offset; p++) calendar.appendChild(document.createElement('div'));
-      
+      ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(wd => { const hl = document.createElement('div'); hl.className = 'weekday-header'; hl.innerText = wd; calendar.appendChild(hl); });
+      for (let p = 0; p < new Date(currentYear, currentMonth - 1, 1).getDay(); p++) calendar.appendChild(document.createElement('div'));
       for (let day = 1; day <= daysInMonth; day++) {
         const db = document.createElement('div'); db.className = 'day'; db.innerHTML = `${day}`;
         const label = document.createElement('label'); label.className = 'checkbox-container';
         const cb = document.createElement('input'); cb.type = 'checkbox';
         const sk = `${keyPrefix}_${currentYear}_${currentMonth}_${day}`;
-        cb.checked = getItemValue(sk) === 'true';
+        cb.checked = isStudy ? (getStudyMinutes(currentYear, currentMonth, day) > 0) : (getItemValue(sk) === 'true');
         if (cb.checked) db.classList.add('checked');
-        if (new Date().getDate() === day && (new Date().getMonth()+1) === currentMonth && new Date().getFullYear() === currentYear) db.classList.add('today');
-        
+        if (new Date().getDate() === day && (new Date().getMonth() + 1) === currentMonth && new Date().getFullYear() === currentYear) db.classList.add('today');
         const isLocked = isPastDate(currentYear, currentMonth, day);
-        if (isLocked) {
-          db.classList.add('locked');
-          cb.disabled = true;
-        } else {
-          cb.onchange = () => { saveItemValue(sk, cb.checked); db.classList.toggle('checked', cb.checked); updateProgress(cardId, progressId, statsId, keyPrefix, isStudy); calculateStreak(); triggerChartUpdate(); };
-        }
-        
-        if (isStudy) {
-          const hk = sk + '_hours'; let curH = parseInt(getItemValue(hk) || '0', 10);
-          const cd = document.createElement('div'); cd.className = 'counter-container';
-          if (isLocked) {
-            cd.innerHTML = `<button class="counter-btn" disabled style="opacity:0.3; cursor:not-allowed;">-</button><span class="counter-value">${curH}</span><button class="counter-btn" disabled style="opacity:0.3; cursor:not-allowed;">+</button>`;
+        if (isLocked) { db.classList.add('locked'); cb.disabled = true; }
+        else cb.onchange = () => {
+          if (isStudy) {
+            if (cb.checked && getStudyMinutes(currentYear, currentMonth, day) === 0) setStudyMinutes(currentYear, currentMonth, day, 60);
+            else if (!cb.checked) setStudyMinutes(currentYear, currentMonth, day, 0);
+            generateCalendar(cardId, progressId, statsId, keyPrefix, true);
           } else {
-            cd.innerHTML = `<button class="counter-btn" onclick="hCh('${hk}',-1,this,'${sk}','${cardId}','${progressId}','${statsId}','${keyPrefix}',event)">-</button><span class="counter-value">${curH}</span><button class="counter-btn" onclick="hCh('${hk}',1,this,'${sk}','${cardId}','${progressId}','${statsId}','${keyPrefix}',event)">+</button>`;
+            saveItemValue(sk, cb.checked);
+            db.classList.toggle('checked', cb.checked);
+            updateProgress(cardId, progressId, statsId, keyPrefix, false);
           }
+          calculateStreak(); triggerChartUpdate();
+        };
+        label.appendChild(cb); db.appendChild(label);
+        if (isStudy) {
+          const lbl = document.createElement('div'); lbl.className = 'study-time-lbl'; lbl.innerText = formatMins(getStudyMinutes(currentYear, currentMonth, day)); db.appendChild(lbl);
+          const cd = document.createElement('div'); cd.className = 'counter-container';
+          cd.innerHTML = isLocked
+            ? `<button class="counter-btn" disabled>-½</button><button class="counter-btn" disabled>+½</button>`
+            : `<button class="counter-btn" onclick="changeStudyMins(${day},-30,event)">-½h</button><button class="counter-btn" onclick="changeStudyMins(${day},30,event)">+½h</button>`;
           db.appendChild(cd);
         }
-        label.appendChild(cb); db.appendChild(label); calendar.appendChild(db);
+        calendar.appendChild(db);
       }
       updateProgress(cardId, progressId, statsId, keyPrefix, isStudy);
     }
-    
-    function hCh(hk, d, btn, sk, cid, pid, stid, kp, e) {
-      if(e) e.stopPropagation();
-      let v = parseInt(getItemValue(hk) || '0', 10) + d;
-      if (v >= 0 && v <= 12) {
-        saveItemValue(hk, v); btn.parentElement.querySelector('.counter-value').innerText = v;
-        const cb = btn.closest('.day').querySelector('input[type="checkbox"]');
-        if(v > 0 && !cb.checked) { cb.checked = true; cb.onchange(); }
-        else if(v === 0 && cb.checked) { cb.checked = false; cb.onchange(); }
-        updateProgress(cid, pid, stid, kp, true);
-        calculateStreak();
-        triggerChartUpdate();
-      }
+
+    function changeStudyMins(day, delta, e) {
+      if (e) e.stopPropagation();
+      setStudyMinutes(currentYear, currentMonth, day, getStudyMinutes(currentYear, currentMonth, day) + delta);
+      generateCalendar('studyCalendar', 'studyProgress', 'studyStats', 'study', true);
+      calculateStreak(); triggerChartUpdate();
     }
 
     function updateProgress(cardId, progressId, statsId, keyPrefix, isStudy) {
-      const pEl = document.getElementById(progressId); if(!pEl) return;
-      let percent = 0; const cbs = document.querySelectorAll(`#${cardId} input[type="checkbox"]`);
-      const checked = Array.from(cbs).filter(c => c.checked).length;
+      const pEl = document.getElementById(progressId), css = getComputedStyle(document.documentElement);
+      const surf = css.getPropertyValue('--surface-bg').trim();
+      const track = css.getPropertyValue('--ring-track').trim();
+      const cbs = document.querySelectorAll(`#${cardId} input[type="checkbox"]`);
+      let percent = 0;
       if (isStudy) {
-        let th = 0; for(let d=1; d<=cbs.length; d++) th += parseInt(getItemValue(`${keyPrefix}_${currentYear}_${currentMonth}_${d}_hours`) || '0', 10);
-        percent = cbs.length ? Math.round((th / (cbs.length * 8)) * 100) : 0;
-        pEl.style.background = `radial-gradient(closest-side, #1e293b 73%, transparent 76%), conic-gradient(#06d6a0 ${percent}%, #151f32 0%)`;
-        document.getElementById(statsId).innerText = `${th}h / ${cbs.length * 8}h`;
+        let totalMins = 0; for (let d = 1; d <= cbs.length; d++) totalMins += getStudyMinutes(currentYear, currentMonth, d);
+        percent = cbs.length ? Math.round((totalMins / (cbs.length * 8 * 60)) * 100) : 0;
+        pEl.style.background = `radial-gradient(closest-side, ${surf} 74%, transparent 77%), conic-gradient(${css.getPropertyValue('--accent').trim()} ${percent}%, ${track} 0%)`;
+        document.getElementById(statsId).innerText = `${formatMins(totalMins)} / ${cbs.length * 8}h`;
       } else {
+        const checked = Array.from(cbs).filter(c => c.checked).length;
         percent = cbs.length ? Math.round((checked / cbs.length) * 100) : 0;
-        pEl.style.background = `radial-gradient(closest-side, #1e293b 73%, transparent 76%), conic-gradient(var(--habit-circle-color) ${percent}%, #151f32 0%)`;
+        pEl.style.background = `radial-gradient(closest-side, ${surf} 74%, transparent 77%), conic-gradient(${css.getPropertyValue('--accent-2').trim()} ${percent}%, ${track} 0%)`;
         document.getElementById(statsId).innerText = `${checked} / ${cbs.length}`;
       }
       pEl.innerText = percent + '%';
     }
 
-    /* 📊 TRIGGER LIVE CHART UPDATE */
     function triggerChartUpdate() {
-      /* 1. SELF DISCIPLINE: 1-31 DATES TIMELINE CUMULATIVE HABIT GRAPH */
-      const ctxH = document.getElementById('habitChart'); 
-      if(ctxH) {
-        let dm = new Date(currentYear, currentMonth, 0).getDate();
-        let labels = [];
-        let medData = [];
-        let wrkData = [];
-        let medCum = 0;
-        let wrkCum = 0;
+      const css = getComputedStyle(document.documentElement);
+      const c1 = css.getPropertyValue('--accent').trim(), c2 = css.getPropertyValue('--accent-2').trim(), muted = css.getPropertyValue('--text-muted').trim();
+      const dm = new Date(currentYear, currentMonth, 0).getDate();
+      const labels = Array.from({ length: dm }, (_, i) => `${i + 1}`);
 
+      const ctxH = document.getElementById('habitChart');
+      if (ctxH) {
+        let medCum = 0, wrkCum = 0; const medData = [], wrkData = [];
         for (let d = 1; d <= dm; d++) {
-          labels.push(`${d}`);
-          if (getItemValue(`meditation_${currentYear}_${currentMonth}_${d}`) === 'true') {
-            medCum++;
-          }
-          if (getItemValue(`workout_${currentYear}_${currentMonth}_${d}`) === 'true') {
-            wrkCum++;
-          }
-          medData.push(medCum);
-          wrkData.push(wrkCum);
+          if (getItemValue(`meditation_${currentYear}_${currentMonth}_${d}`) === 'true') medCum++;
+          if (getItemValue(`workout_${currentYear}_${currentMonth}_${d}`) === 'true') wrkCum++;
+          medData.push(medCum); wrkData.push(wrkCum);
         }
-
-        if(habitChartInstance) habitChartInstance.destroy();
-        habitChartInstance = new Chart(ctxH, { 
-          type: 'line', 
-          data: { 
-            labels: labels, 
-            datasets: [
-              {
-                label: 'Meditation',
-                data: medData,
-                borderColor: '#ffb703',
-                backgroundColor: 'rgba(255, 183, 3, 0.08)',
-                borderWidth: 4.5,
-                tension: 0.25,
-                fill: true,
-                pointRadius: 3,
-                pointBackgroundColor: '#ffb703'
-              },
-              {
-                label: 'Workout',
-                data: wrkData,
-                borderColor: '#38bdf8',
-                backgroundColor: 'rgba(56, 189, 248, 0.08)',
-                borderWidth: 4.5,
-                tension: 0.25,
-                fill: true,
-                pointRadius: 3,
-                pointBackgroundColor: '#38bdf8'
-              }
-            ] 
-          }, 
-          options: { 
-            responsive: true, 
-            maintainAspectRatio: false, 
-            plugins: {
-              legend: {
-                display: true,
-                labels: {
-                  color: '#cbd5e1',
-                  font: { size: 12, weight: 'bold' },
-                  boxWidth: 15
-                }
-              }
-            },
-            scales: {
-              x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.03)' } },
-              y: { min: 0, max: dm, ticks: { stepSize: 5, color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.03)' } }
-            }
-          } 
+        if (habitChartInstance) habitChartInstance.destroy();
+        habitChartInstance = new Chart(ctxH, {
+          type: 'line',
+          data: { labels, datasets: [
+            { label: 'Meditation', data: medData, borderColor: c1, backgroundColor: 'transparent', borderWidth: 3.5, tension: 0.3, pointRadius: 2.5 },
+            { label: 'Workout', data: wrkData, borderColor: c2, backgroundColor: 'transparent', borderWidth: 3.5, tension: 0.3, pointRadius: 2.5 }
+          ]},
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: muted, boxWidth: 12, font: { weight: 'bold' } } } }, scales: { x: { ticks: { color: muted }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { min: 0, max: dm, ticks: { stepSize: 5, color: muted }, grid: { color: 'rgba(148,163,184,0.12)' } } } }
         });
       }
 
-      /* 2. STUDY ARCHITECTURE CURVE */
-      const ctxS = document.getElementById('studyCurveChart'); 
-      if(ctxS) {
-        let dm = new Date(currentYear, currentMonth, 0).getDate();
-        let labels = []; let data = []; for (let d = 1; d <= dm; d++) { labels.push(`${d}`); data.push(parseInt(getItemValue(`study_${currentYear}_${currentMonth}_${d}_hours`) || '0', 10)); }
-        if(studyChartInstance) studyChartInstance.destroy();
-        studyChartInstance = new Chart(ctxS, { type:'line', data:{ labels:labels, datasets:[{data:data, borderColor:'#06d6a0', backgroundColor:'rgba(6,214,160,0.08)', borderWidth:2.5, tension:0.2, fill:true, pointRadius:2}] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ ticks:{ color:'#64748b' } }, y:{ min:0, max:12, ticks:{ stepSize:2, color:'#64748b' } } } } });
+      const ctxS = document.getElementById('studyCurveChart');
+      if (ctxS) {
+        const data = Array.from({ length: dm }, (_, i) => +(getStudyMinutes(currentYear, currentMonth, i + 1) / 60).toFixed(2));
+        if (studyChartInstance) studyChartInstance.destroy();
+        studyChartInstance = new Chart(ctxS, {
+          type: 'line',
+          data: { labels, datasets: [{ data, borderColor: c1, backgroundColor: `rgba(${css.getPropertyValue('--accent-rgb').trim()},0.12)`, borderWidth: 3, tension: 0.3, fill: true, pointRadius: 3 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: muted }, grid: { color: 'rgba(148,163,184,0.12)' } }, y: { min: 0, max: 12, ticks: { stepSize: 2, color: muted }, grid: { color: 'rgba(148,163,184,0.12)' } } } }
+        });
       }
     }
 
-    /* 📚 UPDATED DROPDOWN SHEET: Includes In Progress, Completed, Revision Completed */
+    function toggleChDot(sk, chNo, dotKey) {
+      const k = `surya_2026_${sk}_ch_${chNo}_dot_${dotKey}`;
+      saveItemValue(k, getItemValue(k) === 'true' ? 'false' : 'true');
+      renderSyllabusSheet(sk);
+    }
+
     function renderSyllabusSheet(sk) {
-      const titles = { 
-        math: "Advanced Maths", english: "English Grammar", reasoning: "Reasoning Matrix", science: "Science Module",
-        history: "History Chronicles", geography: "Geography Axis", polity: "Indian Polity", economics: "Indian Economics",
-        static_gk: "Static GK Chest", computer: "Computer Capsule", current_affairs: "Current Affairs", hindi: "Hindi Core",
-        olevel_m1: "O-Level M1: IT Tools & Network Basics", olevel_m2: "O-Level M2: Web Design & Publishing",
-        olevel_m3: "O-Level M3: Python Programming Language", olevel_m4: "O-Level M4: Internet of Things (IoT) Architecture"
+      const titles = {
+        arithmetic: "CGL Arithmetic", math: "Advanced Maths", english: "English Grammar", reasoning: "Reasoning Matrix",
+        science: "Science Module", history_ancient: "Ancient History", history_medieval: "Medieval History", history_modern: "Modern History",
+        geography: "Geography Axis", polity: "Indian Polity", economics: "Indian Economics", static_gk: "Static GK Chest",
+        computer: "Computer Capsule", current_affairs: "Current Affairs", hindi: "Hindi Core",
+        olevel_m1: "O-Level M1: IT Tools", olevel_m2: "O-Level M2: Web Design", olevel_m3: "O-Level M3: Python", olevel_m4: "O-Level M4: IoT"
       };
       document.getElementById('syllabusSubjectTitle').innerText = titles[sk] || "Syllabus";
-      const tb = document.getElementById('syllabusTableBody'); tb.innerHTML = '';
-      
-      // Control Math Formula Booklet Visibility
-      const bookContainer = document.getElementById('mathFormulaBook');
-      if(bookContainer) {
-        if(sk === 'math') {
-          bookContainer.style.display = 'block';
-          setMathBookPage(currentMathPage);
-        } else {
-          bookContainer.style.display = 'none';
-        }
-      }
+      const book = document.getElementById('mathFormulaBook');
+      if (sk === 'math') { book.style.display = 'block'; setMathBookPage(currentMathPage); } else book.style.display = 'none';
 
-      if(syllabusData[sk]) {
-        syllabusData[sk].forEach((c, i) => {
-          let sKey = `surya_2026_${sk}_ch_${i+1}`; 
-          let curS = getItemValue(sKey) || 'not_started';
-          tb.innerHTML += `
-            <tr>
-              <td>#${i+1}</td>
-              <td>${c}</td>
-              <td>
-                <select class="status-select" data-status="${curS}" onchange="saveItemValue('${sKey}', this.value); renderSyllabusSheet('${sk}');">
-                  <option value="not_started" ${curS==='not_started'?'selected':''}>❌ Not Started</option>
-                  <option value="in_progress" ${curS==='in_progress'?'selected':''}>⏳ In Progress</option>
-                  <option value="completed" ${curS==='completed'?'selected':''}>✅ Completed</option>
-                  <option value="revision_completed" ${curS==='revision_completed'?'selected':''}>📝 Revision Completed</option>
-                </select>
-              </td>
-            </tr>`;
-        });
-        
-        // Count both 'completed' and 'revision_completed' towards progress circle calculation
-        let done = syllabusData[sk].filter((_, i) => {
-          let val = getItemValue(`surya_2026_${sk}_ch_${i+1}`);
-          return val === 'completed' || val === 'revision_completed';
-        }).length;
+      const tb = document.getElementById('syllabusTableBody');
+      tb.innerHTML = (syllabusData[sk] || []).map((c, i) => {
+        const chNo = i + 1, sKey = `surya_2026_${sk}_ch_${chNo}`, curS = getItemValue(sKey) || 'not_started';
+        const dots = [['N', 'n'], ['B', 'b'], ['M', 'm'], ['R', 'r']].map(([lbl, dk]) => {
+          const on = getItemValue(`surya_2026_${sk}_ch_${chNo}_dot_${dk}`) === 'true';
+          return `<button class="ch-dot ${on ? 'on' : ''}" onclick="toggleChDot('${sk}',${chNo},'${dk}')">${lbl}</button>`;
+        }).join('');
+        return `<tr>
+          <td style="font-family:'IBM Plex Mono', monospace; color:var(--accent); font-size:13.5px; font-weight:700;">#${String(chNo).padStart(2, '0')}</td>
+          <td>${c}</td>
+          <td><div class="ch-dot-group">${dots}</div></td>
+          <td><select class="status-select" onchange="saveItemValue('${sKey}', this.value); renderSyllabusSheet('${sk}');">
+            <option value="not_started" ${curS==='not_started'?'selected':''}>❌ Not Started</option>
+            <option value="in_progress" ${curS==='in_progress'?'selected':''}>⏳ In Progress</option>
+            <option value="completed" ${curS==='completed'?'selected':''}>✅ Completed</option>
+            <option value="revision_completed" ${curS==='revision_completed'?'selected':''}>📝 Revision Completed</option>
+          </select></td>
+        </tr>`;
+      }).join('');
 
-        let p = Math.round((done / syllabusData[sk].length) * 100);
-        const sc = document.getElementById('syllabusCircle'); sc.innerText = p + '%';
-        sc.style.background = `radial-gradient(closest-side, #1e293b 73%, transparent 76%), conic-gradient(#06d6a0 ${p}%, #151f32 0%)`;
-        document.getElementById('syllabusCountText').innerText = `${done} of ${syllabusData[sk].length} Done`;
-      }
+      const list = syllabusData[sk] || [];
+      const done = list.filter((_, i) => ['completed', 'revision_completed'].includes(getItemValue(`surya_2026_${sk}_ch_${i + 1}`))).length;
+      const p = list.length ? Math.round((done / list.length) * 100) : 0;
+      const css = getComputedStyle(document.documentElement), sc = document.getElementById('syllabusCircle');
+      sc.innerText = p + '%';
+      sc.style.background = `radial-gradient(closest-side, ${css.getPropertyValue('--card-tint').trim()} 74%, transparent 77%), conic-gradient(${css.getPropertyValue('--accent').trim()} ${p}%, ${css.getPropertyValue('--ring-track').trim()} 0%)`;
+      document.getElementById('syllabusCountText').innerText = `${done} of ${list.length} Done`;
     }
 
-    function prevMonth() { currentMonth--; if(currentMonth<1){currentMonth=12; currentYear--;} reloadCalendars(); }
-    function nextMonth() { currentMonth++; if(currentMonth>12){currentMonth=1; currentYear++;} reloadCalendars(); }
+    function prevMonth() { currentMonth--; if (currentMonth < 1) { currentMonth = 12; currentYear--; } reloadCalendars(); }
+    function nextMonth() { currentMonth++; if (currentMonth > 12) { currentMonth = 1; currentYear++; } reloadCalendars(); }
     function reloadCalendars() {
-      document.getElementById('monthTitle').innerText = new Date(currentYear, currentMonth-1).toLocaleString('default',{month:'long', year:'numeric'});
-      generateCalendar('meditationCalendar','meditationProgress','meditationStats','meditation');
-      generateCalendar('workoutCalendar','workoutProgress','workoutStats','workout');
-      generateCalendar('studyCalendar','studyProgress','studyStats','study',true);
+      document.getElementById('monthTitle').innerText = new Date(currentYear, currentMonth - 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+      generateCalendar('meditationCalendar', 'meditationProgress', 'meditationStats', 'meditation');
+      generateCalendar('workoutCalendar', 'workoutProgress', 'workoutStats', 'workout');
+      generateCalendar('studyCalendar', 'studyProgress', 'studyStats', 'study', true);
       calculateStreak();
-      if(['self', 'study'].includes(currentActiveTab)) triggerChartUpdate();
+      if (['self', 'study'].includes(currentActiveTab)) triggerChartUpdate();
     }
 
-    startDigitalClock(); setupGreeting(); initStopwatch(); reloadCalendars(); loadScratchpadData(); loadNotesData(); loadVocabData(); switchView('self');
+    checkAutoTheme();
+    startDigitalClock();
+    setupGreeting();
+    initStopwatch();
+    initDotDatePicker();
+    reloadCalendars();
+    loadScratchpadData();
+    loadNotesData();
+    loadVocabData();
+    loadAlarms();
+    switchView('self');
   </script>
 </body>
 </html>
