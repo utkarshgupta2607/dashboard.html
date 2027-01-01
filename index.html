@@ -345,7 +345,7 @@
     <div class="task" id="tab-vocab" onclick="switchView('vocab')">📖 Vocab Wallet</div>
 
     <div class="sidebar-section-title">My Syllabus</div>
-    <div class="task" id="tab-arithmetic" onclick="switchView('arithmetic')">➗ CGL Arithmetic</div>
+    <div class="task" id="tab-arithmetic" onclick="switchView('arithmetic')">➗ Arithmetic</div>
     <div class="task" id="tab-math" onclick="switchView('math')">📐 Advanced Maths</div>
     <div class="task" id="tab-english" onclick="switchView('english')">📖 English Grammar</div>
     <div class="task" id="tab-reasoning" onclick="switchView('reasoning')">🧠 Reasoning Matrix</div>
@@ -444,7 +444,7 @@
             <input type="date" id="dotTrackerDate" class="alarm-input" style="padding:4px 8px; font-size:11px;" onchange="renderDailySubjectDots()">
           </div>
           <div style="font-size:10.5px; color:var(--text-muted); margin-bottom:9px;">
-            <strong>N</strong> = Notes &nbsp;|&nbsp; <strong>B</strong> = Books &nbsp;|&nbsp; <strong>M</strong> = Mock &nbsp;|&nbsp; <strong>R</strong> = Revision
+            <strong>N</strong> = Notes &nbsp;|&nbsp; <strong>B</strong> = Books &nbsp;|&nbsp; <strong>M</strong> = Mock &nbsp;|&nbsp; <strong>R</strong> = Revision &nbsp;|&nbsp; <strong>Vocab</strong> (English) &nbsp;|&nbsp; <strong>Typing Test</strong> (Computer)
           </div>
           <div class="daily-dots-grid" id="dailySubjectDotsGrid"></div>
         </div>
@@ -839,15 +839,22 @@
       const grid = document.getElementById('dailySubjectDotsGrid'), dateEl = document.getElementById('dotTrackerDate');
       if (!grid || !dateEl) return;
       const dateStr = dateEl.value || new Date().toISOString().slice(0, 10);
-      const dots = [['N', 'notes'], ['B', 'books'], ['M', 'mock'], ['R', 'rev']];
-      grid.innerHTML = subjectDotNames.map(s => `
+      grid.innerHTML = subjectDotNames.map(s => {
+        let dots = [['N', 'notes'], ['B', 'books'], ['M', 'mock'], ['R', 'rev']];
+        if (s.id === 'computer') {
+          dots = [['Typing Test', 'typing']];
+        } else if (s.id === 'english') {
+          dots.push(['Vocab', 'vocab']);
+        }
+        return `
         <div class="dot-subject-card">
           <div class="dot-subject-name">${s.name}</div>
           <div class="dot-row">${dots.map(([lbl, key]) => {
             const on = getItemValue(`daily_dot_${dateStr}_${s.id}_${key}`) === 'true';
             return `<button class="dot-btn ${on ? 'on' : ''}" onclick="toggleDailyDot('${dateStr}','${s.id}','${key}')"><span class="dot-circle"></span>${lbl}</button>`;
           }).join('')}</div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     /* ========= FULL BACKUP INCLUDING EXACT TIMER SECONDS ========= */
@@ -1058,12 +1065,24 @@
     }
 
     function syncTimerToToday() {
-      let totalSecs = elapsedTimeBefore + (isTimerRunning ? Math.floor((Date.now() - startTime) / 1000) : 0);
-      let minsToAdd = Math.floor(totalSecs / 60);
+      const nowMs = Date.now();
+      const totalSecs = elapsedTimeBefore + (isTimerRunning && startTime > 0 ? Math.floor((nowMs - startTime) / 1000) : 0);
+      const minsToAdd = Math.floor(totalSecs / 60);
       if (minsToAdd < 1) { alert("Timer kam se kam 1 minute chalna chahiye sync karne ke liye!"); return; }
       const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
       const cur = getStudyMinutes(y, m, d);
       setStudyMinutes(y, m, d, cur + minsToAdd);
+      // Subtract synced minutes so clicking again never double-adds the same time
+      const remainingSecs = totalSecs - (minsToAdd * 60);
+      elapsedTimeBefore = remainingSecs;
+      saveItemValue('sw_elapsed', elapsedTimeBefore);
+      if (isTimerRunning) {
+        startTime = nowMs;
+        saveItemValue('sw_start_time', startTime);
+        renderLiveTimer();
+      } else {
+        updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
+      }
       alert(`✅ Added ${formatMins(minsToAdd)} to today's Study Architecture! Total today: ${formatMins(cur + minsToAdd)}`);
       reloadCalendars();
     }
@@ -1396,7 +1415,7 @@
 
     function renderSyllabusSheet(sk) {
       const titles = {
-        arithmetic: "CGL Arithmetic", math: "Advanced Maths", english: "English Grammar", reasoning: "Reasoning Matrix",
+        arithmetic: "Arithmetic", math: "Advanced Maths", english: "English Grammar", reasoning: "Reasoning Matrix",
         science: "Science Module", history_ancient: "Ancient History", history_medieval: "Medieval History", history_modern: "Modern History",
         geography: "Geography Axis", polity: "Indian Polity", economics: "Indian Economics", static_gk: "Static GK Chest",
         computer: "Computer Capsule", current_affairs: "Current Affairs", hindi: "Hindi Core",
