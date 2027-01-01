@@ -398,7 +398,7 @@
 
         <div class="calendar-controls" id="calControls">
           <button onclick="prevMonth()">◀</button>
-          <h2 id="monthTitle">December 2026</h2>
+          <h2 id="monthTitle">January 2027</h2>
           <button onclick="nextMonth()">▶</button>
         </div>
       </div>
@@ -852,12 +852,13 @@
 
     /* ========= FULL BACKUP INCLUDING EXACT TIMER SECONDS ========= */
     function persistCurrentTimerSnapshot() {
-      if (isTimerRunning) {
-        const live = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
+      if (isTimerRunning && startTime > 0) {
+        const now = Date.now();
+        const live = Math.floor((now - startTime) / 1000) + elapsedTimeBefore;
         saveItemValue('sw_elapsed', live);
-        saveItemValue('sw_start_time', Date.now());
+        saveItemValue('sw_start_time', now);
         elapsedTimeBefore = live;
-        startTime = Date.now();
+        startTime = now;
       }
     }
 
@@ -997,7 +998,7 @@
     }
     function dismissAlarm() { document.getElementById('alarmModal').style.display = 'none'; }
 
-    /* ========= TIMER ========= */
+    /* ========= TIMER (SMOOTH, NO-DRIFT FIX) ========= */
     function initStopwatch() {
       timerMode = getItemValue('tm_mode') || 'sw';
       document.querySelectorAll('.mode-lbl').forEach(l => l.classList.remove('active'));
@@ -1007,8 +1008,12 @@
       elapsedTimeBefore = parseInt(getItemValue('sw_elapsed') || '0', 10);
       startTime = parseInt(getItemValue('sw_start_time') || '0', 10);
       const btn = document.getElementById("startStopBtn");
-      if (isTimerRunning && startTime > 0) { if (btn) btn.innerText = "Pause"; startClockInterval(); }
-      else updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
+      if (isTimerRunning && startTime > 0) {
+        if (btn) btn.innerText = "Pause";
+        startClockInterval();
+      } else {
+        updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
+      }
     }
 
     function switchTimerMode(mode) {
@@ -1016,7 +1021,8 @@
       timerMode = mode; saveItemValue('tm_mode', mode);
       document.querySelectorAll('.mode-lbl').forEach(l => l.classList.remove('active'));
       document.getElementById(`mode-${mode}`).classList.add('active');
-      elapsedTimeBefore = 0; startTime = 0; saveItemValue('sw_elapsed', '0');
+      elapsedTimeBefore = 0; startTime = 0;
+      saveItemValue('sw_elapsed', '0'); saveItemValue('sw_start_time', '0');
       updateTimerDisplay(mode === 'sw' ? 0 : POMO_TOTAL_SECONDS);
     }
 
@@ -1025,13 +1031,21 @@
       if (isTimerRunning) {
         elapsedTimeBefore += Math.floor((Date.now() - startTime) / 1000);
         isTimerRunning = false;
-        saveItemValue('sw_running', 'false'); saveItemValue('sw_elapsed', elapsedTimeBefore);
-        clearInterval(clockInterval); btn.innerText = "Start";
+        startTime = 0;
+        saveItemValue('sw_running', 'false');
+        saveItemValue('sw_elapsed', elapsedTimeBefore);
+        saveItemValue('sw_start_time', '0');
+        clearInterval(clockInterval);
+        btn.innerText = "Start";
         updateTimerDisplay(timerMode === 'sw' ? elapsedTimeBefore : Math.max(0, POMO_TOTAL_SECONDS - elapsedTimeBefore));
       } else {
-        isTimerRunning = true; startTime = Date.now();
-        saveItemValue('sw_running', 'true'); saveItemValue('sw_start_time', startTime); saveItemValue('sw_elapsed', elapsedTimeBefore);
-        btn.innerText = "Pause"; startClockInterval();
+        isTimerRunning = true;
+        startTime = Date.now();
+        saveItemValue('sw_running', 'true');
+        saveItemValue('sw_start_time', startTime);
+        saveItemValue('sw_elapsed', elapsedTimeBefore);
+        btn.innerText = "Pause";
+        startClockInterval();
       }
     }
 
@@ -1054,21 +1068,33 @@
       reloadCalendars();
     }
 
+    function renderLiveTimer() {
+      if (!isTimerRunning || !startTime) return;
+      const liveElapsed = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
+      if (timerMode === 'pomo') {
+        const remaining = POMO_TOTAL_SECONDS - liveElapsed;
+        if (remaining <= 0) {
+          clearInterval(clockInterval);
+          resetTimer();
+          playCalmChime();
+          alert("🏆 3-Hour Pomodoro Completed, Utkarsh!");
+          return;
+        }
+        updateTimerDisplay(remaining);
+      } else {
+        updateTimerDisplay(liveElapsed);
+      }
+    }
+
     function startClockInterval() {
       clearInterval(clockInterval);
-      clockInterval = setInterval(() => {
-        let liveElapsed = Math.floor((Date.now() - startTime) / 1000) + elapsedTimeBefore;
-        saveItemValue('sw_elapsed', liveElapsed);
-        saveItemValue('sw_start_time', Date.now());
-        elapsedTimeBefore = liveElapsed;
-        startTime = Date.now();
-        if (timerMode === 'pomo') {
-          let remaining = POMO_TOTAL_SECONDS - liveElapsed;
-          if (remaining <= 0) { clearInterval(clockInterval); resetTimer(); playCalmChime(); alert("🏆 3-Hour Pomodoro Completed, Utkarsh!"); return; }
-          updateTimerDisplay(remaining);
-        } else updateTimerDisplay(liveElapsed);
-      }, 1000);
+      renderLiveTimer();
+      clockInterval = setInterval(renderLiveTimer, 250);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isTimerRunning) renderLiveTimer();
+    });
 
     function updateTimerDisplay(totalSecs) {
       const hrs = String(Math.floor(totalSecs / 3600)).padStart(2, '0');
