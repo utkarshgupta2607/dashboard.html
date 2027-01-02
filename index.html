@@ -505,14 +505,14 @@
         </div>
       </div>
 
-      <!-- 6. VOCAB WALLET (ROOT WORD HUB) -->
+      <!-- 6. VOCAB WALLET (LIVE DICTIONARY + CGL WORD BANK) -->
       <div class="cards-grid" id="view-vocab" style="display:none;">
         <div class="card">
-          <h3>Utkarsh's Vocab Wallet (Root-Word Hub)</h3>
+          <h3>Utkarsh's Vocab Wallet (Live Dictionary & CGL Hub)</h3>
           <div class="vocab-form-grid">
             <div class="vocab-field">
-              <label>Root Word</label>
-              <input type="text" id="vRoot" class="vocab-input" placeholder="e.g. DICT / PHIL / CIDE">
+              <label>Root Word / Tag</label>
+              <input type="text" id="vRoot" class="vocab-input" placeholder="e.g. DICT / PHIL / CGL">
             </div>
             <div class="vocab-field">
               <label>Word / Term *</label>
@@ -531,7 +531,7 @@
               <input type="text" id="vAntonyms" class="vocab-input" placeholder="e.g. Lazy, Idle, Indolent">
             </div>
             <div class="vocab-field">
-              <label>Homonyms (if any)</label>
+              <label>Homonyms / Sounds Like</label>
               <input type="text" id="vHomonyms" class="vocab-input" placeholder="e.g. Accept / Except">
             </div>
             <div class="vocab-field">
@@ -542,8 +542,12 @@
               <label>Daily Use Example</label>
               <input type="text" id="vSentence" class="vocab-input" placeholder="e.g. Utkarsh is diligent about his daily revision.">
             </div>
-            <div class="vocab-field full" style="align-items:flex-end;">
-              <button class="vocab-btn" onclick="addNewVocab()">+ Save to Vocab Wallet</button>
+            <div class="vocab-field full" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="vocab-btn" id="btnFetchCgl" onclick="fetchRandomCglWord()" style="background:var(--sidebar-bg); color:var(--accent); border:1px solid rgba(var(--accent-rgb),0.35);">🌐 Live New CGL Word</button>
+                <button type="button" class="vocab-btn" onclick="lookupCustomWord()" style="background:var(--sidebar-bg); color:var(--accent-2); border:1px solid rgba(var(--accent-2-rgb),0.35);">🔍 Lookup Typed Word</button>
+              </div>
+              <button type="button" class="vocab-btn" onclick="addNewVocab()">+ Save &amp; Next</button>
             </div>
           </div>
           <div style="font-size:10.5px; color:var(--text-muted); margin-bottom:9px;">
@@ -592,7 +596,7 @@
     <div class="vocab-modal-box">
       <div class="vpop-header">
         <div>
-          <span class="vocab-root-badge" id="vpopRoot">ROOT</span>
+          <span class="vocab-root-badge" id="vpopRoot">TAG</span>
           <h2 class="vpop-title" id="vpopWord">Word</h2>
         </div>
         <button class="vpop-close" onclick="closeVocabModal()">✕</button>
@@ -1072,7 +1076,6 @@
       const now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
       const cur = getStudyMinutes(y, m, d);
       setStudyMinutes(y, m, d, cur + minsToAdd);
-      // Subtract synced minutes so clicking again never double-adds the same time
       const remainingSecs = totalSecs - (minsToAdd * 60);
       elapsedTimeBefore = remainingSecs;
       saveItemValue('sw_elapsed', elapsedTimeBefore);
@@ -1155,7 +1158,130 @@
     function saveNotesData() { saveItemValue('user_quick_notes', document.getElementById('quickNotesPad').value); }
     function loadNotesData() { document.getElementById('quickNotesPad').value = getItemValue('user_quick_notes') || ''; }
 
-    /* ========= UPGRADED VOCAB WALLET ========= */
+    /* ========= LIVE DICTIONARY VOCAB WALLET (UNLIMITED CGL WORDS) ========= */
+    const cglWordBank = [
+      "aberration","abjure","abnegation","abstruse","acrimonious","acumen","admonish","adroit","aesthetic","affable",
+      "alacrity","altruism","ambiguous","ambivalent","ameliorate","amenable","anachronism","anomaly","antipathy","apathy",
+      "apocryphal","appease","approbation","arbitrary","arcane","arduous","assiduous","astute","audacious","august",
+      "auspicious","avarice","banal","bellicose","belligerent","benevolent","benign","blase","bolster","bombastic",
+      "brazen","brevity","bucolic","cacophony","cajole","callous","calumny","candid","capricious","castigate",
+      "catalyst","caustic","censure","chicanery","circumspect","clandestine","cogent","coherent","colloquial","commensurate",
+      "complacent","compliant","conciliatory","concur","condone","conflagration","congruent","connoisseur","conscientious","consensus",
+      "conspicuous","contrite","conundrum","convivial","copious","corroborate","credulous","cryptic","culpable","cursory",
+      "cynical","dauntless","debacle","decorum","deferential","deleterious","delineate","demagogue","denigrate","depict",
+      "deprecate","deride","despot","deterrent","devious","diatribe","didactic","diffident","diligent","discerning",
+      "discord","disdain","disparage","disparate","dissemble","dissonance","divulge","dogmatic","dormant","dubious",
+      "ebullient","eclectic","efficacious","effrontery","egregious","elicit","eloquent","elucidate","emaciated","embellish",
+      "eminent","empathy","empirical","emulate","enervate","engender","enigma","enmity","ephemeral","equanimity",
+      "equivocal","eradicate","erratic","erudite","esoteric","espouse","eulogy","euphemism","evanescent","exacerbate",
+      "exculpate","exigent","exonerate","expedite","explicit","extol","extraneous","extricate","exuberant","facetious",
+      "fallacious","fastidious","fatuous","feasible","fecund","fervent","fickle","flagrant","flamboyant","flout",
+      "fortuitous","frivolous","frugal","furtive","garrulous","gregarious","guile","gullible","hackneyed","halcyon",
+      "harangue","harbinger","haughty","hedonist","hegemony","heresy","heterogeneous","hierarchy","hubris","hypocrisy",
+      "iconoclast","idiosyncrasy","ignominious","immutable","impartial","impeccable","impecunious","impending","imperious","impertinent",
+      "impervious","impetuous","implacable","implicit","impudent","incessant","incisive","incongruous","indefatigable","indelible",
+      "indigent","indolent","ineffable","inept","inevitable","inexorable","infamous","ingenuous","inherent","inimical",
+      "innocuous","inscrutable","insidious","insipid","insolent","instigate","insular","intrepid","intricate","inundate",
+      "invective","inveterate","irascible","ironic","irrefutable","irresolute","itinerant","jocular","jubilant","judicious",
+      "juxtapose","laconic","lament","languid","laudable","lethargic","levity","licentious","litigious","loquacious",
+      "lucid","ludicrous","lugubrious","luminous","magnanimous","malevolent","malleable","mandate","maverick","mendacious",
+      "mercurial","meticulous","misanthrope","mitigate","mollify","morose","mundane","munificent","myopic","nebulous",
+      "nefarious","negligent","neophyte","nocturnal","nonchalant","nostalgia","notorious","novice","noxious","nuance",
+      "obdurate","obfuscate","oblique","obliterate","oblivious","obsequious","obsolete","obstinate","obtuse","obviate",
+      "occult","odious","officious","ominous","omnipotent","omniscient","onerous","opaque","opprobrium","opulent",
+      "ostentatious","ostracize","palatable","palpable","panacea","paradigm","paradox","paragon","parsimonious","partisan",
+      "paucity","pedantic","pejorative","penchant","penurious","perennial","perfidious","perfunctory","pernicious","perspicacious",
+      "pertinent","pervasive","petulant","philanthropist","phlegmatic","pillage","pious","pithy","placate","platitude",
+      "plausible","plethora","plutocracy","poignant","polemic","pompous","ponderous","pragmatic","precarious","precocious",
+      "predecessor","predilection","preeminent","preponderance","prescient","prevalent","proclivity","prodigal","prodigious","profligate",
+      "profuse","prolific","propensity","propitiate","prosaic","proscribe","provident","provincial","prudent","pugnacious",
+      "punctilious","pungent","pusillanimous","quagmire","quaint","quandary","querulous","quixotic","raconteur","rampant",
+      "rancor","rapacious","rebuke","recalcitrant","recant","reclusive","reconcile","recondite","redundant","refractory",
+      "refute","relegate","relinquish","remorse","renounce","reprehensible","reproach","reprove","repudiate","rescind",
+      "resilient","resolute","resplendent","restive","reticent","revere","rhetoric","rigorous","robust","rudimentary",
+      "ruthless","sacrosanct","sagacious","salient","salubrious","sanctimonious","sanguine","sarcastic","sardonic","scrupulous",
+      "scrutinize","sedentary","serendipity","servile","skeptical","solace","solemn","solicitous","soporific","specious",
+      "sporadic","spurious","squalid","squander","stagnant","staid","stoic","strident","stymie","subjugate",
+      "sublime","subterfuge","subtle","succinct","supercilious","superfluous","supplant","surreptitious","sycophant","taciturn",
+      "tangible","tantamount","tedious","temerity","tenacious","tenuous","terse","timorous","tirade","torpid",
+      "tractable","transient","trenchant","trite","truculent","tumultuous","turbulent","ubiquitous","umbrage","unanimous",
+      "uncanny","unequivocal","unfettered","unprecedented","upbraid","urbane","usurp","vacillate","vacuous","venerate",
+      "veracity","verbose","verdant","vernacular","verisimilitude","vexatious","vicarious","vigilant","vilify","vindicate",
+      "vindictive","virulent","viscous","vituperate","vivacious","vociferous","volatile","voluble","voracious","wary",
+      "whimsical","zealous","zenith"
+    ];
+
+    function setVocabBtnLoading(loading) {
+      const btn = document.getElementById('btnFetchCgl');
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.innerText = loading ? '⏳ Fetching...' : '🌐 Live New CGL Word';
+    }
+
+    async function fetchWordDetails(word) {
+      const w = word.trim().toLowerCase();
+      if (!w) return;
+      setVocabBtnLoading(true);
+      try {
+        const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w)}`);
+        let meaning = '', example = '', syns = new Set(), ants = new Set();
+
+        if (dictRes.ok) {
+          const data = await dictRes.json();
+          const entry = data[0];
+          const meanings = entry.meanings || [];
+          const defList = [];
+          meanings.forEach(m => {
+            (m.synonyms || []).forEach(s => syns.add(s));
+            (m.antonyms || []).forEach(a => ants.add(a));
+            (m.definitions || []).forEach(d => {
+              if (defList.length < 2 && d.definition) defList.push(`(${m.partOfSpeech}) ${d.definition}`);
+              if (!example && d.example) example = d.example;
+              (d.synonyms || []).forEach(s => syns.add(s));
+              (d.antonyms || []).forEach(a => ants.add(a));
+            });
+          });
+          meaning = defList.join(' | ');
+        }
+
+        const [synRes, antRes, homRes] = await Promise.all([
+          fetch(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(w)}&max=6`).then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch(`https://api.datamuse.com/words?rel_ant=${encodeURIComponent(w)}&max=6`).then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch(`https://api.datamuse.com/words?sl=${encodeURIComponent(w)}&max=4`).then(r => r.ok ? r.json() : []).catch(() => [])
+        ]);
+        synRes.forEach(x => syns.add(x.word));
+        antRes.forEach(x => ants.add(x.word));
+        const homonyms = homRes.map(x => x.word).filter(x => x.toLowerCase() !== w).slice(0, 3).join(', ');
+
+        document.getElementById('vRoot').value = 'CGL / Dictionary';
+        document.getElementById('vWord').value = word.charAt(0).toUpperCase() + word.slice(1);
+        document.getElementById('vMeaning').value = meaning || 'Meaning not found — please enter manually.';
+        document.getElementById('vSynonyms').value = Array.from(syns).slice(0, 6).join(', ');
+        document.getElementById('vAntonyms').value = Array.from(ants).slice(0, 6).join(', ');
+        document.getElementById('vHomonyms').value = homonyms;
+        document.getElementById('vIdioms').value = '';
+        document.getElementById('vSentence').value = example || '';
+      } catch (err) {
+        alert('Internet connection check karo — live dictionary fetch nahi ho paya.');
+      } finally {
+        setVocabBtnLoading(false);
+      }
+    }
+
+    async function fetchRandomCglWord() {
+      const saved = new Set(getVocabList().map(v => (v.word || '').toLowerCase().trim()));
+      const unseen = cglWordBank.filter(w => !saved.has(w.toLowerCase()));
+      const pool = unseen.length ? unseen : cglWordBank;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      await fetchWordDetails(picked);
+    }
+
+    async function lookupCustomWord() {
+      const typed = document.getElementById('vWord').value.trim();
+      if (!typed) { alert('Pehle Word / Term box mein koi word type karo!'); return; }
+      await fetchWordDetails(typed);
+    }
+
     function getVocabList() {
       try { return JSON.parse(getItemValue('user_vocab_vault') || '[]'); } catch (e) { return []; }
     }
@@ -1175,11 +1301,9 @@
       const vList = getVocabList();
       vList.unshift({ id: Date.now(), root, word, meaning, synonyms, antonyms, homonyms, idioms, sentence });
       saveItemValue('user_vocab_vault', JSON.stringify(vList));
-
-      ['vRoot', 'vWord', 'vMeaning', 'vSynonyms', 'vAntonyms', 'vHomonyms', 'vIdioms', 'vSentence'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
       loadVocabData();
+
+      fetchRandomCglWord();
     }
 
     function deleteVocab(id, e) {
@@ -1193,7 +1317,7 @@
       if (!item) return;
       const rootBadge = document.getElementById('vpopRoot');
       if (item.root) {
-        rootBadge.innerText = `ROOT: ${item.root}`;
+        rootBadge.innerText = `TAG: ${item.root}`;
         rootBadge.style.display = 'inline-block';
       } else {
         rootBadge.style.display = 'none';
@@ -1204,7 +1328,7 @@
         { label: 'Meaning', val: item.meaning, alt: false },
         { label: 'Synonyms', val: item.synonyms, alt: true },
         { label: 'Antonyms', val: item.antonyms, alt: false },
-        { label: 'Homonyms', val: item.homonyms, alt: true },
+        { label: 'Homonyms / Sounds Like', val: item.homonyms, alt: true },
         { label: 'Idioms & Phrases', val: item.idioms, alt: false },
         { label: 'Daily Use Example', val: item.sentence, alt: true }
       ].filter(s => s.val && s.val.trim() !== '');
@@ -1227,7 +1351,7 @@
       const c = document.getElementById('vocabListContainer');
       const vList = getVocabList();
       if (!vList.length) {
-        c.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:18px;">No words saved yet. Add your first root word above!</div>`;
+        c.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:18px;">No words saved yet. Click "Live New CGL Word" above!</div>`;
         return;
       }
       c.innerHTML = vList.map(i => `
